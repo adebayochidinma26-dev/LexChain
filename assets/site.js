@@ -43,9 +43,9 @@
       'Most I would pay for one certification course: ' + data.get('s'),
       'Jurisdictions: ' + (data.get('j') || '(not specified)'),
       'Email (optional): ' + (data.get('e') || '(not provided)')
-    ].join('\\n');
+    ].join('\n');
     const subject = 'LexChain pricing and format survey';
-    $('mbt').value = 'To: contact@lexchain.org\\nSubject: ' + subject + '\\n\\n' + body;
+    $('mbt').value = 'To: contact@lexchain.org\nSubject: ' + subject + '\n\n' + body;
     $('mb').hidden = false;
     const status = survey.querySelector('.form-status');
     if (status) status.textContent = 'Your answers are ready. Send the email that opens, or copy the answers below.';

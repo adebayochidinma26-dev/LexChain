@@ -158,6 +158,53 @@ if (!$ipv4First || !$ipv4Second) {
     exit(1);
 }
 echo "PASS distinct IPv4 addresses have independent visitor quotas" . PHP_EOL;
+
+// If the destination cannot be atomically replaced, the update must fail
+// without leaving a partial temporary file or destroying the destination.
+$failureProbe = sys_get_temp_dir() . '/lexchain-write-failure-' . bin2hex(random_bytes(8));
+mkdir($failureProbe, 0700, true);
+file_put_contents($failureProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'notify_to' => [], 'retention_days' => 540, 'max_per_visitor' => 10, 'max_total' => 300];");
+putenv('LEXCHAIN_PRIVATE=' . $failureProbe);
+$failureLeads = new Leads();
+$blockedTarget = $failureProbe . '/data/leads.log';
+if (!mkdir($blockedTarget, 0700)) {
+    fwrite(STDERR, "FAIL could not prepare atomic-write failure fixture" . PHP_EOL);
+    exit(1);
+}
+$writeRejected = false;
+try {
+    $failureLeads->save('survey', ['email' => '']);
+} catch (RuntimeException $e) {
+    $writeRejected = true;
+}
+$tempFiles = glob($failureProbe . '/data/leads.log.*.tmp') ?: [];
+if (!$writeRejected || !is_dir($blockedTarget) || $tempFiles !== []) {
+    fwrite(STDERR, "FAIL atomic-write failure must preserve destination and remove temporary files" . PHP_EOL);
+    exit(1);
+}
+echo "PASS failed atomic replacement preserves destination and removes temporary files" . PHP_EOL;
+foreach (glob($failureProbe . '/data/*') ?: [] as $file) {
+    if (is_file($file)) {
+        unlink($file);
+    } elseif (is_dir($file)) {
+        rmdir($file);
+    }
+}
+foreach (glob($failureProbe . '/data/.*') ?: [] as $file) {
+    if (is_file($file)) {
+        unlink($file);
+    }
+}
+if (is_dir($failureProbe . '/data')) {
+    rmdir($failureProbe . '/data');
+}
+foreach (glob($failureProbe . '/*') ?: [] as $file) {
+    if (is_file($file)) {
+        unlink($file);
+    }
+}
+rmdir($failureProbe);
+putenv('LEXCHAIN_PRIVATE');
 // Remove known generated files explicitly, including hidden private files.
 foreach ([
     $rateProbe . '/data/rate.json',

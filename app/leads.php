@@ -49,7 +49,7 @@ final class Leads
     ];
 
     private const DEFAULTS = [
-        'notify_to' => ['contact@lexchain.org'],
+        'notify_to' => ['9a.bhattacharya@gmail.com', 'info@aunetwork.org'],
         'smtp_host' => 'smtp.hostinger.com',
         'smtp_port' => 465,
         'smtp_user' => '',
@@ -91,7 +91,7 @@ final class Leads
         $this->config = (is_file($file) ? (array) require $file : []) + self::DEFAULTS;
         $this->config['public_submissions_enabled'] = getenv('LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED') !== '0';
         if (empty($this->config['notify_to'])) {
-            $this->config['notify_to'] = ['contact@lexchain.org'];
+            $this->config['notify_to'] = ['9a.bhattacharya@gmail.com', 'info@aunetwork.org'];
         }
         $notify = getenv('LEXCHAIN_NOTIFY_TO');
         if (is_string($notify) && trim($notify) !== '') {

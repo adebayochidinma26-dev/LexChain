@@ -56,11 +56,22 @@ Review the staging config's SMTP recipients and admin credentials without printi
 From the staging checkout, validate and start only the staging stack:
 
 ```bash
-docker compose -f deploy/docker-compose.staging.yml -p lexchain-staging config -q
-docker compose -f deploy/docker-compose.staging.yml -p lexchain-staging up -d --build
-curl -fsS -o /dev/null -w 'Homepage HTTP %{http_code}\\n' http://127.0.0.1:18089/
+docker compose -p lexchain-staging -f deploy/docker-compose.staging.yml config -q
+docker compose -p lexchain-staging -f deploy/docker-compose.staging.yml up -d --build
 ```
 
-The web service is reachable from the VPS host at `127.0.0.1:18089`; it is not exposed publicly. Route it through an approved staging reverse-proxy rule only after reviewing that rule separately. Do not change production proxy routes.
+The staging network is isolated. On this VPS, Docker's host-port forwarding did not become effective even though the Compose port binding is declared. Do not restart Docker or alter firewall/proxy settings to work around this. For private review, obtain the current staging container address on the VPS:
+
+```bash
+docker inspect lexchain-staging-web --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
+```
+
+Then, from Windows PowerShell, open an SSH tunnel using that address:
+
+```powershell
+ssh -N -L 18089:STAGING_CONTAINER_IP:8080 root@YOUR_VPS_IP
+```
+
+Keep the SSH session open and browse to `http://127.0.0.1:18089/`. The container address may change when the staging network is recreated. Do not expose staging publicly or change production proxy routes.
 
 Verify the dashboard, forms, storage and notification delivery on staging before merging or changing production. Production must remain unchanged by staging deployment.

@@ -180,13 +180,29 @@ final class Leads
         $who = substr(hash_hmac('sha256', $ip, $this->key), 0, 24);
         return $this->locked('rate.json', function (string $raw) use ($who): array {
             $now = time();
-            $hits = array_filter(json_decode($raw, true) ?: [], fn($h) => $h[0] > $now - 3600);
-            $mine = count(array_filter($hits, fn($h) => $h[1] === $who));
-            $ok = $mine < $this->config['max_per_visitor'] && count($hits) < $this->config['max_total'];
+            $decoded = $raw === '' ? [] : json_decode($raw, true);
+            if (!is_array($decoded) || !array_is_list($decoded)) {
+                throw new RuntimeException('rate-limit state is damaged');
+            }
+            foreach ($decoded as $hit) {
+                if (!is_array($hit) || !array_is_list($hit) || count($hit) !== 2
+                    || !is_int($hit[0]) || !is_string($hit[1])
+                    || !preg_match('/^[0-9a-f]{24}$/', $hit[1])) {
+                    throw new RuntimeException('rate-limit state is damaged');
+                }
+            }
+            $hits = array_values(array_filter($decoded, fn(array $h) => $h[0] > $now - 3600));
+            $mine = count(array_filter($hits, fn(array $h) => hash_equals($h[1], $who)));
+            $perVisitor = filter_var($this->config['max_per_visitor'], FILTER_VALIDATE_INT);
+            $total = filter_var($this->config['max_total'], FILTER_VALIDATE_INT);
+            if ($perVisitor === false || $perVisitor < 1 || $total === false || $total < 1) {
+                throw new RuntimeException('rate-limit configuration is invalid');
+            }
+            $ok = $mine < $perVisitor && count($hits) < $total;
             if ($ok) {
                 $hits[] = [$now, $who];
             }
-            return [json_encode(array_values($hits)), $ok];
+            return [json_encode($hits, JSON_THROW_ON_ERROR), $ok];
         });
     }
 

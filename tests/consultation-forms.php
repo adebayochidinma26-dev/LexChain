@@ -40,6 +40,13 @@ expectInvalid('loi', [
     'use' => 'Research or other',
 ], 'consent', 'institutional interest rejects missing consent');
 
+expectValid('loi', [
+    'name' => 'Test Person',
+    'organisation' => 'Example Organisation',
+    'email' => 'person@example.com',
+    'consent' => 'yes',
+], 'institutional interest accepts omitted optional single-choice field');
+
 expectValid('contributor', [
     'name' => 'Test Person',
     'email' => 'person@example.com',
@@ -54,6 +61,11 @@ expectInvalid('contributor', [
     'credential' => 'Example professional credential',
     'jurisdictions' => 'India',
 ], 'consent', 'contributor interest rejects missing consent');
+
+$surveyWithoutRole = [
+    'email' => '',
+];
+expectValid('survey', $surveyWithoutRole, 'survey accepts omitted optional role');
 
 $survey = [
     'role' => 'Individual digital-asset user / collector',

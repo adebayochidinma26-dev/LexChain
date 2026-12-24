@@ -27,8 +27,10 @@ grep -Fq "public_submissions_enabled" app/leads.php \
   && ok "submission activation remains configuration-gated" || bad "submission gate missing"
 grep -Fq "fastcgi_pass lexchain-php:9000" deploy/nginx.conf \
   && ok "Nginx routes only the intended PHP-FPM upstream" || bad "PHP-FPM upstream missing"
-php_service=$(sed -n '/^  lexchain-php:/,/^  lexchain-web:/p' docker-compose.yml)\nweb_service=$(sed -n '/^  lexchain-web:/,/^networks:/p' docker-compose.yml)\nprintf "%s\\n" "$php_service" | grep -Fq "SETUID" && printf "%s\\n" "$php_service" | grep -Fq "SETGID" \\
-  && ! printf "%s\\n" "$web_service" | grep -Fq "cap_add:" \\
+php_service=$(sed -n '/^  lexchain-php:/,/^  lexchain-web:/p' docker-compose.yml)
+web_service=$(sed -n '/^  lexchain-web:/,/^networks:/p' docker-compose.yml)
+printf "%s\n" "$php_service" | grep -Fq "SETUID" && printf "%s\n" "$php_service" | grep -Fq "SETGID" \
+  && ! printf "%s\n" "$web_service" | grep -Fq "cap_add:" \
   && ok "PHP-FPM has only identity capabilities; Nginx has none" || bad "container capability configuration incomplete"
 
 # Keep the reviewed vendored mailer release and licence explicit.

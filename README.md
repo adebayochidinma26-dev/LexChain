@@ -13,13 +13,13 @@ Confirmed mail configuration:
 - Port: `465` with SSL/TLS
 - Sender account: `info@aunetwork.org`
 - Notification recipients: `9a.bhattacharya@gmail.com` and `info@aunetwork.org`
-- SMTP credentials remain only in the VPS private configuration at `/opt/lexchain/private/config.php`; never commit them.
+- SMTP credentials remain only in private VPS configuration; never commit them.
 
 The private configuration is loaded by `app/leads.php`. The default recipient list in code matches the confirmed routing, and the configured SMTP sender is used as the From identity.
 
 ## Submission review
 
-The authenticated dashboard is `/admin/submissions.php`. Add `admin_user` and `admin_password` to the existing private `/opt/lexchain/private/config.php` file (or provide the corresponding `LEXCHAIN_ADMIN_USER` and `LEXCHAIN_ADMIN_PASSWORD` environment variables). Do not commit these credentials.
+The authenticated dashboard is `/admin/submissions.php`. Set `admin_user` and `admin_password` in the private configuration (or provide `LEXCHAIN_ADMIN_USER` and `LEXCHAIN_ADMIN_PASSWORD` environment variables). Do not commit these credentials.
 
 The command-line utility `app/manage.php` supports:
 - `php app/manage.php check` — inspect storage and send a test message to each configured recipient.
@@ -27,7 +27,7 @@ The command-line utility `app/manage.php` supports:
 - `php app/manage.php erase <email>` — erase submissions associated with an email address.
 - `php app/manage.php daily` — deliver queued notifications and apply retention cleanup.
 
-Keep the private storage directory outside the public web root. Never place mailbox passwords, encryption keys, private configuration or visitor submissions in this repository.
+Keep private storage outside the public web root. Never place mailbox passwords, encryption keys, private configuration or visitor submissions in this repository.
 
 ## Development and verification
 
@@ -38,8 +38,29 @@ Run:
 bash tests/check.sh
 ```
 
-The check uses temporary local storage and does not send real email. SMTP delivery is verified separately using `php app/manage.php check` on the configured VPS.
+The check uses temporary local storage and does not send real email. SMTP delivery is verified separately using `php app/manage.php check` on the configured environment.
 
-## Deployment
+## Staging deployment
 
-The feature branch is prepared for staging. Verify the deployed forms, storage, dashboard access and notification delivery on staging before merging or changing production. Production must not be modified by a staging deployment.
+**Do not use the production `docker-compose.yml` for staging.** It mounts `/opt/lexchain/private`, which is the production private-data location. The staging stack in `deploy/docker-compose.staging.yml` uses a separate `/opt/lexchain/staging-private` directory and binds its web port to loopback only.
+
+On the VPS, prepare the isolated private directory and copy only the configuration file (never the production data directory or encryption key):
+
+```bash
+install -d -o 82 -g 82 -m 0700 /opt/lexchain/staging-private
+install -o 82 -g 82 -m 0600 /opt/lexchain/private/config.php /opt/lexchain/staging-private/config.php
+```
+
+Review the staging config's SMTP recipients and admin credentials without printing secrets. The staging directory must not contain copied production submission logs or `secret.key`.
+
+From the staging checkout, validate and start only the staging stack:
+
+```bash
+docker compose -f deploy/docker-compose.staging.yml -p lexchain-staging config -q
+docker compose -f deploy/docker-compose.staging.yml -p lexchain-staging up -d --build
+curl -fsS -o /dev/null -w 'Homepage HTTP %{http_code}\\n' http://127.0.0.1:18089/
+```
+
+The web service is reachable from the VPS host at `127.0.0.1:18089`; it is not exposed publicly. Route it through an approved staging reverse-proxy rule only after reviewing that rule separately. Do not change production proxy routes.
+
+Verify the dashboard, forms, storage and notification delivery on staging before merging or changing production. Production must remain unchanged by staging deployment.

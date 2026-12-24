@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
 
   // Send all public forms to the encrypted server-side submissions endpoint.
-  ['f1', 'f2', 'f3'].forEach(id => {
+  ['f1', 'f2', 'f3', 'f4'].forEach(id => {
     const form = $(id);
     if (!form) return;
     form.addEventListener('submit', async event => {

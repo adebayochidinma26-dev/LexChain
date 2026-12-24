@@ -183,6 +183,70 @@ if (!$writeRejected || !is_dir($blockedTarget) || $tempFiles !== []) {
     exit(1);
 }
 echo "PASS failed atomic replacement preserves destination and removes temporary files" . PHP_EOL;
+
+// Exercise concurrent append and retention operations against one shared store.
+if (function_exists('pcntl_fork') && function_exists('pcntl_waitpid')) {
+    $concurrentProbe = sys_get_temp_dir() . '/lexchain-concurrent-' . bin2hex(random_bytes(8));
+    mkdir($concurrentProbe, 0700, true);
+    file_put_contents($concurrentProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'notify_to' => [], 'retention_days' => 540, 'max_per_visitor' => 10, 'max_total' => 300];");
+    putenv('LEXCHAIN_PRIVATE=' . $concurrentProbe);
+    $children = [];
+    for ($worker = 0; $worker < 6; $worker++) {
+        $pid = pcntl_fork();
+        if ($pid === -1) {
+            fwrite(STDERR, "FAIL could not fork concurrent storage worker" . PHP_EOL);
+            exit(1);
+        }
+        if ($pid === 0) {
+            try {
+                $workerLeads = new Leads();
+                for ($n = 0; $n < 8; $n++) {
+                    $workerLeads->save('survey', ['email' => '', 'worker' => (string) $worker, 'sequence' => (string) $n]);
+                }
+                exit(0);
+            } catch (Throwable $e) {
+                fwrite(STDERR, "FAIL concurrent storage worker encountered an error" . PHP_EOL);
+                exit(2);
+            }
+        }
+        $children[] = $pid;
+    }
+    $childrenOk = true;
+    foreach ($children as $pid) {
+        $status = 0;
+        if (pcntl_waitpid($pid, $status) !== $pid || !pcntl_wifexited($status) || pcntl_wexitstatus($status) !== 0) {
+            $childrenOk = false;
+        }
+    }
+    $storedRows = (new Leads())->all();
+    if (!$childrenOk || count($storedRows) !== 48) {
+        fwrite(STDERR, "FAIL concurrent appends lost or failed to persist records; expected 48, got " . count($storedRows) . PHP_EOL);
+        exit(1);
+    }
+    echo "PASS concurrent submissions preserve all 48 records alongside retention" . PHP_EOL;
+    foreach (glob($concurrentProbe . '/data/*') ?: [] as $file) {
+        if (is_file($file)) {
+            unlink($file);
+        }
+    }
+    foreach (glob($concurrentProbe . '/data/.*') ?: [] as $file) {
+        if (is_file($file)) {
+            unlink($file);
+        }
+    }
+    if (is_dir($concurrentProbe . '/data')) {
+        rmdir($concurrentProbe . '/data');
+    }
+    foreach ([$concurrentProbe . '/.htaccess', $concurrentProbe . '/secret.key', $concurrentProbe . '/config.php'] as $file) {
+        if (is_file($file)) {
+            unlink($file);
+        }
+    }
+    rmdir($concurrentProbe);
+    putenv('LEXCHAIN_PRIVATE');
+} else {
+    echo "SKIP concurrent storage test: pcntl is unavailable in this PHP runtime" . PHP_EOL;
+}
 foreach (glob($failureProbe . '/data/*') ?: [] as $file) {
     if (is_file($file)) {
         unlink($file);

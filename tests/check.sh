@@ -21,6 +21,10 @@ for f in .htaccess .gitignore index.html 404.html robots.txt sitemap.xml site.we
 done
 [ -z "$missing" ] && ok "all files present" || bad "missing:$missing"
 
+# Keep the reviewed vendored mailer release and licence explicit.
+[ "$(tr -d '\r\n' < app/PHPMailer/VERSION)" = "7.5.0" ] && ok "PHPMailer pinned to reviewed 7.5.0 source" || bad "unexpected PHPMailer version"
+[ -s app/PHPMailer/LICENSE ] && ok "PHPMailer licence retained" || bad "PHPMailer licence is missing"
+
 # No assumed operator email or premature service claims remain in public copy.
 if grep -RniE "contact@lexchain\.org|always.current|verified counsel ID|90.day freshness|commercial SLA tiers" index.html privacy terms README.md; then bad "unverified public claim or contact remains"; else ok "no unverified contact or service claims"; fi
 

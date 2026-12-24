@@ -62,6 +62,11 @@ post() { # name, expected status, form data...
   [ "$got" = "$want" ] && ok "$name ($got)" || bad "$name: expected $want, got $got"
 }
 post "submissions disabled by default" 503 -d 'form=waitlist&interest=DeFi Risk&email=a@example.com&consent=yes'
+# Reject unsupported methods, unknown forms and cross-site fetches before processing.
+got=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/submit.php)
+[ "$got" = 405 ] && ok "GET rejected (405)" || bad "GET should be rejected (405), got $got"
+post "unknown form rejected" 400 -d 'form=unknown'
+post "cross-site fetch metadata rejected" 403 -H 'Sec-Fetch-Site: cross-site' -d 'form=waitlist&interest=DeFi Risk&email=a@example.com&consent=yes'
 [ ! -s "$tmp/private/data/leads.log" ] && ok "disabled endpoint stores no submission" || bad "disabled endpoint stored data"
 cat >"$tmp/private/config.php" <<'PHP'
 <?php

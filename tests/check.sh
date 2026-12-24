@@ -7,6 +7,7 @@ version=$("$PHP" -r 'echo PHP_VERSION_ID;')
 [ "$version" -ge 80200 ]
 "$PHP" -r 'exit(extension_loaded("openssl") ? 0 : 1);'
 command -v curl >/dev/null
+"$PHP" tests/consultation-forms.php
 
 for f in .htaccess .gitignore index.html 404.html robots.txt sitemap.xml site.webmanifest favicon.ico \
   privacy/index.html terms/index.html assets/site.js assets/og-image.png api/submit.php app/leads.php \

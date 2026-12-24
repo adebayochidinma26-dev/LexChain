@@ -215,6 +215,12 @@ if (count($recoveredRows) !== 1 || $recoveredWaiting !== 2 || $recoveredAgain !=
     exit(1);
 }
 echo "PASS interrupted submission transaction recovers one lead and all recipient notifications exactly once" . PHP_EOL;
+$erasedCount = $transactionLeads->erase('');
+if ($erasedCount !== 1 || $transactionLeads->all() !== [] || $transactionLeads->waiting() !== 0) {
+    fwrite(STDERR, "FAIL erasure must remove the recovered lead and its queued notifications together" . PHP_EOL);
+    exit(1);
+}
+echo "PASS erasure removes recovered lead and all associated notifications" . PHP_EOL;
 foreach (glob($transactionProbe . '/data/*') ?: [] as $file) {
     if (is_file($file)) unlink($file);
 }

@@ -40,7 +40,9 @@ final class Leads
             'partnership' => ['Partnership proposal', 'max' => 3000],
         ]],
         'contact' => ['subject' => 'Website enquiry / suggestion / partnership proposal', 'thanks' => 'Thank you. Your message has been received.', 'fields' => [
-            'email' => ['Email', 'email' => true],
+            'name' => ['Name', 'max' => 120],
+            'organisation' => ['Organisation', 'max' => 160],
+            'email' => ['Email', 'email' => true, 'required' => true],
             'category' => ['Message type', 'one' => ['General enquiry', 'Suggestion', 'Partnership proposal', 'Other']],
             'message' => ['Message', 'max' => 4000, 'required' => true],
         ]],

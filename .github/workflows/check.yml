@@ -16,3 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: bash tests/check.sh
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+      - name: Build PHP-FPM image
+        run: docker build -f deploy/Dockerfile -t lexchain-php-ci .

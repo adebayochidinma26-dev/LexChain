@@ -56,6 +56,22 @@ final class Leads
     private string $data;
     private string $key;
 
+    /**
+     * Read the activation setting without initialising storage, creating directories,
+     * or generating an encryption key. Missing or invalid configuration fails closed.
+     */
+    public static function publicSubmissionsEnabled(): bool
+    {
+        $dir = getenv('LEXCHAIN_PRIVATE') ?: dirname(__DIR__, 2) . '/lexchain-private';
+        $file = $dir . '/config.php';
+        if (!is_file($file) || !is_readable($file)) {
+            return false;
+        }
+        $config = require $file;
+        return is_array($config)
+            && (($config['public_submissions_enabled'] ?? false) === true);
+    }
+
     public function __construct()
     {
         $this->dir = getenv('LEXCHAIN_PRIVATE') ?: dirname(__DIR__, 2) . '/lexchain-private';
@@ -115,7 +131,16 @@ final class Leads
         foreach (self::FORMS[$form]['fields'] as $name => $rule) {
             $v = $in[$name] ?? (isset($rule['many']) ? [] : '');
             if (isset($rule['many'])) {
-                if (!is_array($v) || array_diff($v, $rule['many']) || count($v) > count($rule['many'])) {
+                $valid = is_array($v) && array_is_list($v) && count($v) <= count($rule['many']);
+                if ($valid) {
+                    foreach ($v as $item) {
+                        if (!is_string($item) || !preg_match('//u', $item) || !in_array($item, $rule['many'], true)) {
+                            $valid = false;
+                            break;
+                        }
+                    }
+                }
+                if (!$valid) {
                     $bad[] = $name;
                 } else {
                     $out[$name] = array_values(array_unique($v));
@@ -136,7 +161,11 @@ final class Leads
             };
             $ok ? $out[$name] = $v : $bad[] = $name;
         }
-        if (($out['email'] ?? '') !== '' && ($in['consent'] ?? '') !== 'yes') {
+        if (array_key_exists('consent', $in)
+            && (!is_string($in['consent']) || $in['consent'] !== 'yes')) {
+            $bad[] = 'consent';
+        }
+        if (($out['email'] ?? '') !== '' && ($in['consent'] ?? null) !== 'yes') {
             $bad[] = 'consent';
         }
         return [$out, $bad];
@@ -214,19 +243,50 @@ final class Leads
 
     private function locked(string $name, callable $fn): mixed
     {
-        $h = @fopen($this->data . '/' . $name, 'c+');
-        if (!$h || !flock($h, LOCK_EX)) {
-            throw new RuntimeException('could not lock ' . $name);
+        $path = $this->data . '/' . $name;
+        $h = @fopen($path, 'c+');
+        if (!$h) {
+            throw new RuntimeException('could not open protected storage');
         }
-        [$new, $result] = $fn((string) stream_get_contents($h));
-        rewind($h);
-        ftruncate($h, 0);
-        fwrite($h, $new);
-        fflush($h);
-        flock($h, LOCK_UN);
-        fclose($h);
-        @chmod($this->data . '/' . $name, 0600);
-        return $result;
+        $locked = false;
+        try {
+            if (!flock($h, LOCK_EX)) {
+                throw new RuntimeException('could not lock protected storage');
+            }
+            $locked = true;
+            rewind($h);
+            $raw = stream_get_contents($h);
+            if ($raw === false) {
+                throw new RuntimeException('could not read protected storage');
+            }
+            [$new, $result] = $fn($raw);
+            if (!is_string($new)) {
+                throw new RuntimeException('invalid protected storage update');
+            }
+            rewind($h);
+            if (!ftruncate($h, 0)) {
+                throw new RuntimeException('could not prepare protected storage update');
+            }
+            $length = strlen($new);
+            $written = 0;
+            while ($written < $length) {
+                $n = fwrite($h, substr($new, $written));
+                if ($n === false || $n === 0) {
+                    throw new RuntimeException('could not complete protected storage update');
+                }
+                $written += $n;
+            }
+            if (!fflush($h)) {
+                throw new RuntimeException('could not flush protected storage update');
+            }
+            @chmod($path, 0600);
+            return $result;
+        } finally {
+            if ($locked) {
+                flock($h, LOCK_UN);
+            }
+            fclose($h);
+        }
     }
 
     private function seal(array $row): string

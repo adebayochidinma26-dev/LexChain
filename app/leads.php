@@ -12,35 +12,42 @@ final class Leads
     public const NOTICE = '2026-12-24-public-preview';
 
     public const FORMS = [
-        'waitlist' => ['subject' => 'Waitlist sign-up', 'thanks' => 'You’re on the list. We’ll email you when it opens.', 'fields' => [
+        'waitlist' => ['subject' => 'Early access / course waitlist', 'thanks' => 'Thank you. Your waitlist request has been received.', 'fields' => [
             'interest' => ['Interest', 'one' => ['Free community (early access)', 'Safe Crypto & NFT Trading', 'Crypto Compliance', 'DeFi Risk', 'NFT IP Law']],
             'email' => ['Email', 'email' => true, 'required' => true],
         ]],
-        'loi' => ['subject' => 'API letter of intent (non-binding)', 'thanks' => 'Letter of intent received. Thank you — we’ll be in touch by email.', 'fields' => [
+        'loi' => ['subject' => 'API letter of intent', 'thanks' => 'Thank you. Your institutional proposal has been received.', 'fields' => [
             'name' => ['Name', 'max' => 120, 'required' => true],
             'organisation' => ['Organisation', 'max' => 160, 'required' => true],
             'email' => ['Email', 'email' => true, 'required' => true],
             'jurisdictions' => ['Jurisdictions', 'max' => 300],
             'use' => ['Expected use', 'one' => ['Tax or accounting software', 'Fintech or exchange compliance', 'Law or audit practice', 'Research or other']],
         ]],
-        'contributor' => ['subject' => 'Founding contributor application', 'thanks' => 'Application received. Thank you — we’ll be in touch by email.', 'fields' => [
+        'contributor' => ['subject' => 'Founding contributor application', 'thanks' => 'Thank you. Your contributor application has been received.', 'fields' => [
             'name' => ['Name', 'max' => 120, 'required' => true],
             'email' => ['Email', 'email' => true, 'required' => true],
             'credential' => ['Credential', 'max' => 200, 'required' => true],
             'jurisdictions' => ['Jurisdictions', 'max' => 300, 'required' => true],
         ]],
-        'survey' => ['subject' => 'Public consultation response', 'thanks' => 'Thank you. Your consultation response has been recorded.', 'fields' => [
-            'role' => ['Role', 'one' => ['Individual digital-asset user / collector', 'Legal professional', 'Tax, accounting or compliance professional', 'Fintech, exchange or technology organisation', 'Academic or researcher', 'University or professional body', 'Bank, payment or financial institution', 'Other']],
-            'challenges' => ['Main challenges', 'many' => ['Finding reliable primary regulatory sources', 'Understanding rules across jurisdictions', 'Keeping up with regulatory changes', 'Understanding tax treatment', 'Understanding scams and consumer risks', 'Accessing professional education', 'Finding professional peers or collaborators', 'Other']],
-            'interests' => ['Areas of interest', 'many' => ['Cited jurisdiction research', 'Regulatory change tracking', 'Professional learning programmes', 'Public awareness and safety resources', 'Professional community', 'Institutional data or API services', 'Research reports and publications']],
+        'survey' => ['subject' => 'LexChain consultation response', 'thanks' => 'Thank you. Your consultation response has been recorded.', 'fields' => [
+            'role' => ['Role', 'one' => ['Crypto or NFT trader / collector', 'Compliance or tax professional', 'Lawyer or chartered accountant', 'Fintech or tax-software team', 'University or professional body', 'Bank, payment or insurance firm', 'Other']],
+            'interests' => ['Interests', 'many' => ['Free community and datasets', 'Certification courses', 'Team licences with CLE/CPE credit', 'Professional alerts tier', 'Free scam-prevention training', 'Annual regulation report', 'Curriculum licensing']],
+            'monthly' => ['Monthly professional tier budget', 'one' => ['Free only', '$15', '$29', '$49', '$99']],
+            'course_price' => ['Course budget', 'one' => ['Under $149', '$149', '$299', '$499']],
             'jurisdictions' => ['Jurisdictions', 'max' => 300],
-            'priority' => ['Priority suggestion', 'max' => 1200],
             'email' => ['Email', 'email' => true],
+            'comments' => ['Comments and suggestions', 'max' => 3000],
+            'partnership' => ['Partnership proposal', 'max' => 3000],
+        ]],
+        'contact' => ['subject' => 'Website enquiry / suggestion / partnership proposal', 'thanks' => 'Thank you. Your message has been received.', 'fields' => [
+            'email' => ['Email', 'email' => true],
+            'category' => ['Message type', 'one' => ['General enquiry', 'Suggestion', 'Partnership proposal', 'Other']],
+            'message' => ['Message', 'max' => 4000, 'required' => true],
         ]],
     ];
 
     private const DEFAULTS = [
-        'notify_to' => [],
+        'notify_to' => ['contact@lexchain.org'],
         'smtp_host' => 'smtp.hostinger.com',
         'smtp_port' => 465,
         'smtp_user' => '',
@@ -48,7 +55,7 @@ final class Leads
         'retention_days' => 540, // provisional fallback only; replace with an approved retention period before activation
         'max_per_visitor' => 10, // submissions an hour
         'max_total' => 300,
-        'public_submissions_enabled' => false,
+        'public_submissions_enabled' => true,
     ];
 
     public readonly array $config;
@@ -62,14 +69,10 @@ final class Leads
      */
     public static function publicSubmissionsEnabled(): bool
     {
-        $dir = getenv('LEXCHAIN_PRIVATE') ?: dirname(__DIR__, 2) . '/lexchain-private';
-        $file = $dir . '/config.php';
-        if (!is_file($file) || !is_readable($file)) {
+        if (getenv('LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED') === '0') {
             return false;
         }
-        $config = require $file;
-        return is_array($config)
-            && (($config['public_submissions_enabled'] ?? false) === true);
+        return true;
     }
 
     public function __construct()
@@ -163,9 +166,6 @@ final class Leads
         }
         if (array_key_exists('consent', $in)
             && (!is_string($in['consent']) || $in['consent'] !== 'yes')) {
-            $bad[] = 'consent';
-        }
-        if (($out['email'] ?? '') !== '' && ($in['consent'] ?? null) !== 'yes') {
             $bad[] = 'consent';
         }
         return [$out, $bad];

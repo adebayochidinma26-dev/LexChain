@@ -45,7 +45,7 @@ final class Leads
         'smtp_port' => 465,
         'smtp_user' => '',
         'smtp_pass' => '',
-        'retention_days' => 540, // the privacy notice promises "within 18 months"
+        'retention_days' => 540, // provisional fallback only; replace with an approved retention period before activation
         'max_per_visitor' => 10, // submissions an hour
         'max_total' => 300,
         'public_submissions_enabled' => false,

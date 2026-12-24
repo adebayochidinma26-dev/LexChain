@@ -102,7 +102,7 @@ try {
     }
     if (!$leads->allow(visitor_ip($app))) {
         header('Retry-After: 3600');
-        reply(429, 'That’s a lot of messages in one hour. Please email this to us instead.');
+        reply(429, 'The submission limit has been reached. Please wait and try again later.');
     }
     $leads->save($form, $clean);
 } catch (Throwable $e) {

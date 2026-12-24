@@ -125,6 +125,38 @@ if (Leads::publicSubmissionsEnabled() !== false || file_exists($probeDir)) {
 echo "PASS disabled activation check does not create private storage" . PHP_EOL;
 putenv('LEXCHAIN_PRIVATE');
 
+// A damaged rate-limit file must not be interpreted as an empty history.
+$rateProbe = sys_get_temp_dir() . '/lexchain-rate-probe-' . bin2hex(random_bytes(8));
+mkdir($rateProbe, 0700, true);
+file_put_contents($rateProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'max_per_visitor' => 10, 'max_total' => 300];");
+putenv('LEXCHAIN_PRIVATE=' . $rateProbe);
+$rateLeads = new Leads();
+file_put_contents($rateProbe . '/data/rate.json', '{damaged');
+$rateRejected = false;
+try {
+    $rateLeads->allow('192.0.2.10');
+} catch (RuntimeException $e) {
+    $rateRejected = true;
+}
+if (!$rateRejected) {
+    fwrite(STDERR, "FAIL damaged rate-limit state must fail closed" . PHP_EOL);
+    exit(1);
+}
+echo "PASS damaged rate-limit state fails closed" . PHP_EOL;
+foreach (glob($rateProbe . '/data/*') ?: [] as $file) {
+    if (is_file($file)) {
+        unlink($file);
+    }
+}
+foreach (glob($rateProbe . '/*') ?: [] as $file) {
+    if (is_file($file)) {
+        unlink($file);
+    }
+}
+rmdir($rateProbe . '/data');
+rmdir($rateProbe);
+putenv('LEXCHAIN_PRIVATE');
+
 $html = file_get_contents(dirname(__DIR__) . '/index.html');
 if ($html === false) {
     fwrite(STDERR, "FAIL could not read public form markup" . PHP_EOL);

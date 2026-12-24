@@ -194,11 +194,9 @@ final class Leads
     {
         $row = ['at' => gmdate('c'), 'form' => $form, 'notice' => self::NOTICE, 'fields' => $fields];
         $line = $this->seal($row);
-        $file = $this->data . '/leads.log';
-        if (@file_put_contents($file, $line . "\n", FILE_APPEND | LOCK_EX) === false) {
-            throw new RuntimeException('could not save');
-        }
-        @chmod($file, 0600);
+        // Use the same stable sidecar lock as retention/erasure. LOCK_EX on the
+        // data inode alone is insufficient because keep() atomically replaces it.
+        $this->locked('leads.log', fn(string $raw): array => [$raw . $line . "\n", null]);
         // One entry per recipient, so a problem with one inbox never holds up or repeats the other.
         foreach ((array) $this->config['notify_to'] as $to) {
             $mail = $this->seal($row + ['to' => $to]);
@@ -249,6 +247,7 @@ final class Leads
         if (!$lock) {
             throw new RuntimeException('could not open protected storage lock');
         }
+        @chmod($path . '.lock', 0600);
         $locked = false;
         $tmp = null;
         try {

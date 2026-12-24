@@ -5,8 +5,11 @@ ini_set('display_errors', '0');
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex, nofollow');
 
-$user = getenv('LEXCHAIN_ADMIN_USER') ?: '';
-$pass = getenv('LEXCHAIN_ADMIN_PASSWORD') ?: '';
+$private = getenv('LEXCHAIN_PRIVATE') ?: dirname(__DIR__, 2) . '/lexchain-private';
+$configFile = $private . '/config.php';
+$config = is_file($configFile) ? (array) require $configFile : [];
+$user = getenv('LEXCHAIN_ADMIN_USER') ?: (string) ($config['admin_user'] ?? '');
+$pass = getenv('LEXCHAIN_ADMIN_PASSWORD') ?: (string) ($config['admin_password'] ?? '');
 if ($user === '' || $pass === '') {
     http_response_code(503);
     exit('Submission dashboard is not configured.');

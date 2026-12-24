@@ -66,8 +66,8 @@ final class Leads
     private string $key;
 
     /**
-     * Read the activation setting without initialising storage, creating directories,
-     * or generating an encryption key. Missing or invalid configuration fails closed.
+     * Public collection is active unless explicitly switched off for maintenance
+     * with LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=0.
      */
     public static function publicSubmissionsEnabled(): bool
     {

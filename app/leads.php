@@ -241,9 +241,11 @@ final class Leads
     /** @return list<array> oldest first */
     public function all(): array
     {
-        $file = $this->data . '/leads.log';
-        $lines = is_file($file) ? file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : [];
-        return array_map(fn($l) => $this->open($l), $lines);
+        return $this->transaction(function (): array {
+            $file = $this->data . '/leads.log';
+            $lines = is_file($file) ? file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : [];
+            return array_map(fn($l) => $this->open($l), $lines);
+        });
     }
 
     public function purge(int $days): int

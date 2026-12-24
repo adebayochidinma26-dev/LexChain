@@ -71,10 +71,21 @@ final class Leads
      */
     public static function publicSubmissionsEnabled(): bool
     {
-        if (getenv('LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED') === '0') {
-            return false;
+        $override = getenv('LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED');
+        if ($override !== false && $override !== '') {
+            return $override === '1';
         }
-        return true;
+
+        $private = getenv('LEXCHAIN_PRIVATE') ?: dirname(__DIR__, 2) . '/lexchain-private';
+        $file = $private . '/config.php';
+        if (is_file($file)) {
+            $config = (array) require $file;
+            if (array_key_exists('public_submissions_enabled', $config)) {
+                return $config['public_submissions_enabled'] === true;
+            }
+        }
+
+        return self::DEFAULTS['public_submissions_enabled'] === true;
     }
 
     public function __construct()
@@ -90,7 +101,9 @@ final class Leads
         $file = $this->dir . '/config.php';
         $config = (is_file($file) ? (array) require $file : []) + self::DEFAULTS;
         $enabled = getenv('LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED');
-        $config['public_submissions_enabled'] = $enabled === false || $enabled !== '0';
+        if ($enabled !== false && $enabled !== '') {
+            $config['public_submissions_enabled'] = $enabled === '1';
+        }
         if (empty($config['notify_to'])) {
             $config['notify_to'] = ['9a.bhattacharya@gmail.com', 'info@aunetwork.org'];
         }

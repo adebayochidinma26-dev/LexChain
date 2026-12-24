@@ -123,7 +123,7 @@ if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 16384 || $_FILES) {
     reply(413, 'That was too large to send.');
 }
 $form = $_POST['form'] ?? '';
-$down = 'The public consultation submission channel is not yet open. No information has been sent or stored.';
+$down = 'The submission service is temporarily unavailable. Please try again shortly.';
 
 try {
     require $app . '/leads.php';

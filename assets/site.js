@@ -3,19 +3,24 @@
   'use strict';
   const $ = id => document.getElementById(id);
 
-  // Two-key activation: the public page and private server configuration must both be approved.
-  // Keep the browser controls closed until the privacy and operating arrangements are approved.
+  // Two-key activation: browser preview and private server configuration must both be approved.
+  // Keep form fields interactive for preview, but prevent all browser submissions while closed.
   ['f1', 'f2', 'f3'].forEach(id => {
     const form = $(id);
     if (!form) return;
     const enabled = form.dataset.submissionsEnabled === 'true';
+    const status = form.querySelector('.form-status');
+
     if (!enabled) {
-      form.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = true; });
       form.setAttribute('aria-disabled', 'true');
-      const status = form.querySelector('.form-status');
-      if (status) status.textContent = 'The consultation submission facility is not yet open. No information will be transmitted or stored.';
+      if (status) status.textContent = 'Preview mode: you can explore and complete the fields, but consultation responses are not being accepted. Nothing will be submitted or stored.';
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (status) status.textContent = 'The consultation channel is not yet open. Your entries have remained in this browser and have not been submitted.';
+      });
       return;
     }
+
     form.removeAttribute('aria-disabled');
     form.addEventListener('submit', () => {
       const submit = form.querySelector('button[type="submit"]');

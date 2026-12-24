@@ -128,7 +128,7 @@ putenv('LEXCHAIN_PRIVATE');
 // A damaged rate-limit file must not be interpreted as an empty history.
 $rateProbe = sys_get_temp_dir() . '/lexchain-rate-probe-' . bin2hex(random_bytes(8));
 mkdir($rateProbe, 0700, true);
-file_put_contents($rateProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'max_per_visitor' => 10, 'max_total' => 300];");
+file_put_contents($rateProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'max_per_visitor' => 1, 'max_total' => 300];");
 putenv('LEXCHAIN_PRIVATE=' . $rateProbe);
 $rateLeads = new Leads();
 file_put_contents($rateProbe . '/data/rate.json', '{damaged');
@@ -143,6 +143,21 @@ if (!$rateRejected) {
     exit(1);
 }
 echo "PASS damaged rate-limit state fails closed" . PHP_EOL;
+unlink($rateProbe . '/data/rate.json');
+$ipv6First = $rateLeads->allow('2001:db8:abcd:12::1');
+$ipv6Second = $rateLeads->allow('2001:db8:abcd:12::ffff');
+if (!$ipv6First || $ipv6Second) {
+    fwrite(STDERR, "FAIL IPv6 addresses in one /64 must share the visitor quota" . PHP_EOL);
+    exit(1);
+}
+echo "PASS IPv6 addresses in the same /64 share a visitor quota" . PHP_EOL;
+$ipv4First = $rateLeads->allow('192.0.2.10');
+$ipv4Second = $rateLeads->allow('192.0.2.11');
+if (!$ipv4First || !$ipv4Second) {
+    fwrite(STDERR, "FAIL distinct IPv4 addresses must have independent visitor quotas" . PHP_EOL);
+    exit(1);
+}
+echo "PASS distinct IPv4 addresses have independent visitor quotas" . PHP_EOL;
 // Remove known generated files explicitly, including hidden private files.
 foreach ([
     $rateProbe . '/data/rate.json',

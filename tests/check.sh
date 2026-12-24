@@ -11,10 +11,16 @@ command -v curl >/dev/null
 
 for f in .htaccess .gitignore index.html 404.html robots.txt sitemap.xml site.webmanifest favicon.ico \
   privacy/index.html terms/index.html assets/site.js assets/og-image.png api/submit.php app/leads.php \
-  app/PHPMailer/PHPMailer.php deploy/Dockerfile deploy/nginx.conf docker-compose.yml; do
+  app/PHPMailer/PHPMailer.php deploy/Dockerfile deploy/nginx.conf docker-compose.yml deploy/docker-compose.staging.yml; do
   [ -s "$f" ] || { echo "Missing required file: $f"; exit 1; }
 done
 grep -Fq "LEXCHAIN_PRIVATE: /var/lib/lexchain-private" docker-compose.yml
+grep -Fq "/opt/lexchain/staging-private:/var/lib/lexchain-private" deploy/docker-compose.staging.yml
+grep -Fq '"127.0.0.1:18089:8080"' deploy/docker-compose.staging.yml
+if grep -Fq "/opt/lexchain/private" deploy/docker-compose.staging.yml; then
+  echo "Staging Compose must not mount production private storage"
+  exit 1
+fi
 grep -Fq "public_submissions_enabled" app/leads.php
 grep -Fq "fastcgi_pass lexchain-php:9000" deploy/nginx.conf
 [ "$(tr -d '\r\n' < app/PHPMailer/VERSION)" = "7.5.0" ]

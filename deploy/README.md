@@ -42,7 +42,7 @@ In Nginx Proxy Manager, create a new proxy host:
 - Domain: `lexchain.org` (add `www.lexchain.org` only after deciding canonical handling)
 - Forward scheme: `http`
 - Forward hostname: `lexchain-web`
-- Forward port: `80`
+- Forward port: `8080`
 - Network: the existing `proxy-net`
 
 Enable a valid TLS certificate and Force SSL only after the domain resolves to
@@ -55,7 +55,7 @@ been verified.
 docker compose exec lexchain-web nginx -t
 docker compose exec lexchain-php php -v
 docker compose exec lexchain-php php -r 'echo extension_loaded("openssl") ? "OpenSSL OK\n" : "OpenSSL MISSING\n";'
-docker compose exec lexchain-web wget -S -O /dev/null http://127.0.0.1/
+docker compose exec lexchain-web wget -S -O /dev/null http://127.0.0.1:8080/
 docker compose exec lexchain-web wget -S -O /dev/null http://127.0.0.1/api/submit.php
 ```
 

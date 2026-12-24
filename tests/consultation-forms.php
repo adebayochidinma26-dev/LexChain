@@ -249,12 +249,28 @@ if (function_exists('proc_open')) {
     if (is_dir($concurrentProbe . '/data')) {
         rmdir($concurrentProbe . '/data');
     }
-    foreach ([$concurrentProbe . '/.htaccess', $concurrentProbe . '/secret.key', $concurrentProbe . '/config.php'] as $file) {
-        if (is_file($file)) {
-            unlink($file);
+    foreach (glob($concurrentProbe . '/worker-*.out') ?: [] as $file) {
+        if (is_file($file) && !unlink($file)) {
+            fwrite(STDERR, "FAIL could not clean concurrency worker output" . PHP_EOL);
+            exit(1);
         }
     }
-    rmdir($concurrentProbe);
+    foreach (glob($concurrentProbe . '/worker-*.err') ?: [] as $file) {
+        if (is_file($file) && !unlink($file)) {
+            fwrite(STDERR, "FAIL could not clean concurrency worker error output" . PHP_EOL);
+            exit(1);
+        }
+    }
+    foreach ([$concurrentProbe . '/.htaccess', $concurrentProbe . '/secret.key', $concurrentProbe . '/config.php'] as $file) {
+        if (is_file($file) && !unlink($file)) {
+            fwrite(STDERR, "FAIL could not clean concurrency test file" . PHP_EOL);
+            exit(1);
+        }
+    }
+    if (is_dir($concurrentProbe) && !rmdir($concurrentProbe)) {
+        fwrite(STDERR, "FAIL could not clean concurrency test directory" . PHP_EOL);
+        exit(1);
+    }
     putenv('LEXCHAIN_PRIVATE');
 } else {
     echo "SKIP concurrent storage test: proc_open is unavailable in this PHP runtime" . PHP_EOL;

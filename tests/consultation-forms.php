@@ -77,4 +77,33 @@ $invalidChoice = $survey;
 $invalidChoice['challenges'] = ['Unexpected value'];
 expectInvalid('survey', $invalidChoice, 'challenges', 'survey rejects unapproved multi-select values');
 
-echo "All consultation form validation checks passed." . PHP_EOL;
+$html = file_get_contents(dirname(__DIR__) . '/index.html');
+if ($html === false) {
+    fwrite(STDERR, "FAIL could not read public form markup" . PHP_EOL);
+    exit(1);
+}
+$contracts = [
+    'f1' => ['loi', ['name="name"', 'name="organisation"', 'name="email"', 'name="jurisdictions"', 'name="use"']],
+    'f2' => ['contributor', ['name="name"', 'name="email"', 'name="credential"', 'name="jurisdictions"']],
+    'f3' => ['survey', ['name="role"', 'name="challenges[]"', 'name="interests[]"', 'name="jurisdictions"', 'name="priority"', 'name="email"']],
+];
+foreach ($contracts as $id => [$kind, $fields]) {
+    if (!preg_match('/<form\\b(?=[^>]*\\bid="' . preg_quote($id, '/') . '")(?=[^>]*\\bdata-submissions-enabled="false")[^>]*>(.*?)<\\/form>/s', $html, $match)) {
+        fwrite(STDERR, "FAIL {$id} form is missing or not held behind the frontend activation gate" . PHP_EOL);
+        exit(1);
+    }
+    $markup = $match[1];
+    if (!str_contains($markup, 'name="form" value="' . $kind . '"') || !str_contains($markup, 'name="website"')) {
+        fwrite(STDERR, "FAIL {$id} form is missing its backend identifier or honeypot" . PHP_EOL);
+        exit(1);
+    }
+    foreach ($fields as $field) {
+        if (!str_contains($markup, $field)) {
+            fwrite(STDERR, "FAIL {$id} form is missing {$field}" . PHP_EOL);
+            exit(1);
+        }
+    }
+    echo "PASS {$id} markup matches backend contract and remains gated" . PHP_EOL;
+}
+
+echo "All consultation form validation and markup checks passed." . PHP_EOL;

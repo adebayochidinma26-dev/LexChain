@@ -1,0 +1,61 @@
+services:
+  lexchain-php:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: lexchain-php:staging
+    container_name: lexchain-staging-php
+    restart: unless-stopped
+    environment:
+      LEXCHAIN_PRIVATE: /var/lib/lexchain-private
+    volumes:
+      - ../:/var/www/html:ro
+      - /opt/lexchain/staging-private:/var/lib/lexchain-private
+    networks:
+      - lexchain-staging-app
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+
+  lexchain-web:
+    image: nginx:1.28-alpine
+    container_name: lexchain-staging-web
+    restart: unless-stopped
+    depends_on:
+      - lexchain-php
+    volumes:
+      - ../:/var/www/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:18089:8080"
+    networks:
+      - lexchain-staging-app
+    user: "101:101"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+      - /var/cache/nginx:rw,noexec,nosuid,size=16m,uid=101,gid=101,mode=0755
+      - /var/run:rw,noexec,nosuid,size=4m,uid=101,gid=101,mode=0755
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  lexchain-staging-app:
+    name: lexchain-staging-app
+    internal: true

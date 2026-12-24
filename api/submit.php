@@ -71,9 +71,52 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     reply(405, 'Please use the forms on the LexChain page.');
 }
+/**
+ * Compare a browser Origin against an explicit allowlist, never against the
+ * client-controlled Host header. Configure LEXCHAIN_ALLOWED_ORIGINS as a
+ * comma-separated list of complete origins when deploying behind a proxy.
+ */
+function origin_is_allowed(string $origin): bool
+{
+    $configured = getenv('LEXCHAIN_ALLOWED_ORIGINS');
+    $allowed = $configured === false || trim($configured) === ''
+        ? ['https://lexchain.org', 'https://www.lexchain.org']
+        : array_values(array_filter(array_map('trim', explode(',', $configured))));
+    $parts = parse_url($origin);
+    if (!is_array($parts)
+        || !isset($parts['scheme'], $parts['host'])
+        || !in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+        || isset($parts['user']) || isset($parts['pass'])
+        || isset($parts['path']) && $parts['path'] !== ''
+        || isset($parts['query']) || isset($parts['fragment'])) {
+        return false;
+    }
+    $candidate = strtolower($parts['scheme']) . '://' . strtolower($parts['host']);
+    if (isset($parts['port'])) {
+        $candidate .= ':' . $parts['port'];
+    }
+    foreach ($allowed as $entry) {
+        $expected = parse_url($entry);
+        if (!is_array($expected) || !isset($expected['scheme'], $expected['host'])
+            || isset($expected['user']) || isset($expected['pass'])
+            || isset($expected['path']) && $expected['path'] !== ''
+            || isset($expected['query']) || isset($expected['fragment'])) {
+            continue;
+        }
+        $normal = strtolower($expected['scheme']) . '://' . strtolower($expected['host']);
+        if (isset($expected['port'])) {
+            $normal .= ':' . $expected['port'];
+        }
+        if (hash_equals($normal, $candidate)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (($origin !== '' && strcasecmp((string) preg_replace('~^https?://~i', '', $origin), $_SERVER['HTTP_HOST'] ?? '') !== 0)
-    || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'cross-site') {
+if (($origin !== '' && !origin_is_allowed($origin))
+    || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
     reply(403, 'Please send this from the LexChain website.');
 }
 if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 16384 || $_FILES) {
@@ -88,13 +131,32 @@ try {
         reply(400, 'Please use the forms on the LexChain page.');
     }
     $thanks = Leads::FORMS[$form]['thanks'];
+
+    // Fail closed before constructing Leads: the disabled path must not create
+    // a private directory, encryption key, rate file, log or consultation record.
+    if (!Leads::publicSubmissionsEnabled()) {
+        reply(503, $down);
+    }
+
+    $allowedKeys = array_fill_keys(
+        array_merge(array_keys(Leads::FORMS[$form]['fields']), ['form', 'website', 'consent']),
+        true
+    );
+    foreach (array_keys($_POST) as $key) {
+        if (!is_string($key) || !isset($allowedKeys[$key])) {
+            reply(422, 'Please check the form and try again.');
+        }
+    }
+    if (array_key_exists('website', $_POST) && !is_string($_POST['website'])) {
+        reply(422, 'Please check the form and try again.');
+    }
     if (($_POST['website'] ?? '') !== '') {
         reply(200, $thanks); // hidden field filled in: a bot. Say thanks, keep nothing.
     }
     [$clean, $bad] = Leads::validate($form, $_POST);
     if ($bad) {
         $only = ['consent' => 'Please tick the box so we may contact you.', 'email' => 'Please check the email address.'][implode($bad)] ?? 'Please check the form and try again.';
-        reply(422, $only, ['fields' => $bad]);
+        reply(422, $only, ['fields' => array_values(array_unique($bad))]);
     }
     $leads = new Leads();
     if (!$leads->submissionsEnabled()) {
@@ -106,8 +168,8 @@ try {
     }
     $leads->save($form, $clean);
 } catch (Throwable $e) {
-    error_log('LexChain form: ' . $e->getMessage());
-    $leads?->log('not saved: ' . $e->getMessage());
+    // Keep exception text, request values, paths and configuration out of logs.
+    error_log('LexChain form processing failed; details withheld');
     reply(503, $down);
 }
 reply(200, $thanks);

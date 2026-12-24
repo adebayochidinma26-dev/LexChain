@@ -89,6 +89,42 @@ $invalidChoice = $survey;
 $invalidChoice['challenges'] = ['Unexpected value'];
 expectInvalid('survey', $invalidChoice, 'challenges', 'survey rejects unapproved multi-select values');
 
+$nestedChoice = $survey;
+$nestedChoice['challenges'] = [['Finding reliable primary regulatory sources']];
+expectInvalid('survey', $nestedChoice, 'challenges', 'survey rejects nested multi-select arrays');
+
+$numericChoice = $survey;
+$numericChoice['challenges'] = [7];
+expectInvalid('survey', $numericChoice, 'challenges', 'survey rejects non-string multi-select values');
+
+$objectChoice = $survey;
+$objectChoice['challenges'] = [(object) ['value' => 'Finding reliable primary regulatory sources']];
+expectInvalid('survey', $objectChoice, 'challenges', 'survey rejects object multi-select values');
+
+$duplicateChoice = $survey;
+$duplicateChoice['challenges'] = [
+    'Finding reliable primary regulatory sources',
+    'Finding reliable primary regulatory sources',
+];
+expectValid('survey', $duplicateChoice, 'survey safely normalises duplicate multi-select values');
+
+$invalidConsent = $survey;
+$invalidConsent['consent'] = ['yes'];
+expectInvalid('survey', $invalidConsent, 'consent', 'survey rejects array-valued consent');
+
+$consentWithoutEmail = $survey;
+$consentWithoutEmail['consent'] = 'no';
+expectInvalid('survey', $consentWithoutEmail, 'consent', 'survey rejects invalid consent even without email');
+
+$probeDir = sys_get_temp_dir() . '/lexchain-disabled-probe-' . bin2hex(random_bytes(8));
+putenv('LEXCHAIN_PRIVATE=' . $probeDir);
+if (Leads::publicSubmissionsEnabled() !== false || file_exists($probeDir)) {
+    fwrite(STDERR, "FAIL disabled activation check must not create private storage" . PHP_EOL);
+    exit(1);
+}
+echo "PASS disabled activation check does not create private storage" . PHP_EOL;
+putenv('LEXCHAIN_PRIVATE');
+
 $html = file_get_contents(dirname(__DIR__) . '/index.html');
 if ($html === false) {
     fwrite(STDERR, "FAIL could not read public form markup" . PHP_EOL);

@@ -16,7 +16,7 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteCond %{HTTP_HOST} ^lexchain\.org$ [NC]
 RewriteRule ^ https://lexchain.org%{REQUEST_URI} [R=301,L]
 RewriteCond %{THE_REQUEST} \s/([^?\s]*/)?index\.html[?\s] [NC]
-RewriteRule ^(.*)/?index\.html$ /$1/ [R=301,L]
+RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
 # Only the public website and explicitly retained form endpoint are exposed.
 RewriteRule ^(app|dns|tests)(/|$) - [R=404,L]
 RewriteRule (^|/)\.(?!well-known/) - [R=404,L]

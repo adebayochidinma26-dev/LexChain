@@ -66,6 +66,7 @@ post "cross-site request rejected" 403 -H 'Sec-Fetch-Site: cross-site' --data-ur
 stop_server
 export LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=1
 start_server
+mkdir -p "$tmp/private"
 cat >"$tmp/private/config.php" <<'PHP'
 <?php
 return ['public_submissions_enabled' => true, 'notify_to' => [], 'smtp_host' => 'smtp.hostinger.com', 'smtp_user' => '', 'smtp_pass' => ''];

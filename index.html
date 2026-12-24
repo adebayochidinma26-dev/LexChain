@@ -59,7 +59,7 @@ section{padding:64px 0}h2{font-size:clamp(26px,4vw,36px);margin-bottom:14px;colo
 .steps{counter-reset:s;display:grid;gap:12px}.steps div{padding-left:48px;position:relative}
 .steps div:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font:700 15px system-ui,sans-serif;display:grid;place-items:center}
 .steps b{display:block}.steps span{color:var(--mute);font-size:15px}
-form{display:grid;gap:10px;margin-top:14px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+form{display:grid;gap:10px;margin-top:14px}.form-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.consent{display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.5}.consent input{width:auto;flex:0 0 auto;margin-top:4px}.consent a{color:var(--acc2)}.form-status:empty{display:none}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
 label{font:600 13px system-ui,sans-serif;color:var(--mute)}
 .note{font:13px system-ui,sans-serif;color:var(--mute);margin-top:8px}
 .qb{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}.btn.o2{background:transparent;border:1.5px solid var(--acc);color:var(--acc2)}.btn.o2:hover{background:var(--bg2)}#qf{min-height:3em}.ck{display:grid;gap:8px;margin:6px 0 4px}.ck label{display:flex;gap:10px;align-items:center;font-weight:400;color:var(--ink);font-size:14px}.ck input{width:auto}fieldset{border:0;padding:0;margin:0}legend{font:600 13px system-ui,sans-serif;color:var(--mute);padding:0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
@@ -119,10 +119,18 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <div class="card"><h3>Areas we would like to understand</h3><ul><li>Jurisdictions and regulatory topics relevant to your work</li><li>Preferred data formats and source citation requirements</li><li>Research and update workflows</li><li>Potential institutional collaboration</li></ul></div>
 <div class="card"><h3>What a letter of intent is</h3><p>A non-binding indication of the challenges your organisation faces and the types of research or information services that may be useful. No service, price or delivery commitment is being offered.</p></div>
 </div>
-<form id="f1" method="post" action="/api/submit.php"><label>Name<input name="n" required></label><label>Organisation<input name="o" required></label>
-<label>Jurisdictions you need<input name="j" placeholder="e.g. India, EU, UAE, US"></label>
-<label>Expected use<select name="u"><option>Tax or accounting software</option><option>Fintech or exchange compliance</option><option>Law or audit practice</option><option>Research or other</option></select></label>
-<button class="btn" type="submit">Register institutional interest</button></form>
+<form id="f1" method="post" action="/api/submit.php">
+<input type="hidden" name="form" value="loi">
+<div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
+<label>Organisation<input name="organisation" maxlength="160" autocomplete="organization" required></label>
+<label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<label>Jurisdictions you need<input name="jurisdictions" maxlength="300" placeholder="e.g. India, EU, UAE, US"></label>
+<label>Expected use<select name="use"><option>Tax or accounting software</option><option>Fintech or exchange compliance</option><option>Law or audit practice</option><option>Research or other</option></select></label>
+<label class="consent"><input type="checkbox" name="consent" value="yes" required> I have read the <a href="privacy/">Privacy Notice</a> and agree that my details may be used to review this institutional expression of interest and contact me about it.</label>
+<button class="btn" type="submit">Register institutional interest</button>
+<p class="form-status note" role="status" aria-live="polite"></p>
+</form>
 <p class="note">The public consultation submission facility is not yet open. No information will be transmitted until the operator and privacy arrangements are confirmed.</p></div></section>
 
 <section id="lawyers" class="alt"><div class="w"><h2>Professional and research contributors</h2>
@@ -131,9 +139,17 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <div><b>Set criteria</b><span>Any future contributor process would define eligibility and verification requirements transparently.</span></div>
 <div><b>Author and review</b><span>Potential contributions may include research, source identification, peer review and educational material.</span></div>
 <div><b>Agree attribution</b><span>Any future attribution and review process would be agreed before publication. Contributors would not provide individual legal advice through the platform.</span></div></div>
-<form id="f2" method="post" action="/api/submit.php"><label>Name<input name="n" required></label><label>Credential and registration body<input name="c" required placeholder="e.g. Bar Council of India, ICAI, SRA"></label>
-<label>Jurisdictions<input name="j" required></label>
-<button class="btn" type="submit">Register contributor interest</button></form>
+<form id="f2" method="post" action="/api/submit.php">
+<input type="hidden" name="form" value="contributor">
+<div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
+<label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<label>Credential and registration body<input name="credential" maxlength="200" required placeholder="e.g. Bar Council of India, ICAI, SRA"></label>
+<label>Jurisdictions<input name="jurisdictions" maxlength="300" required></label>
+<label class="consent"><input type="checkbox" name="consent" value="yes" required> I have read the <a href="privacy/">Privacy Notice</a> and agree that my details may be used to review this contributor expression of interest and contact me about it.</label>
+<button class="btn" type="submit">Register contributor interest</button>
+<p class="form-status note" role="status" aria-live="polite"></p>
+</form>
 <p class="note">No contributor appointment, public listing or credential check is being made through this preview.</p></div></section>
 
 <section><div class="w"><h2>Development roadmap</h2>
@@ -144,7 +160,9 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <section id="survey"><div class="w"><h2>Help shape the LexChain public preview</h2>
 <p class="lead">Tell us about your needs, the challenges you face and which proposed capabilities would be useful. The survey is designed to inform priorities, not to sell a product. The submission facility is not yet active.</p>
 <form id="f3" method="post" action="/api/submit.php">
-<fieldset><legend>Which best describes you?</legend><select name="r" aria-label="Which best describes you?"><option>Individual digital-asset user / collector</option><option>Legal professional</option><option>Tax, accounting or compliance professional</option><option>Fintech, exchange or technology organisation</option><option>Academic or researcher</option><option>University or professional body</option><option>Bank, payment or financial institution</option><option>Other</option></select></fieldset>
+<input type="hidden" name="form" value="survey">
+<div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<fieldset><legend>Which best describes you?</legend><select name="role" aria-label="Which best describes you?"><option>Individual digital-asset user / collector</option><option>Legal professional</option><option>Tax, accounting or compliance professional</option><option>Fintech, exchange or technology organisation</option><option>Academic or researcher</option><option>University or professional body</option><option>Bank, payment or financial institution</option><option>Other</option></select></fieldset>
 <fieldset><legend>What are your main challenges? (select any)</legend><div class="ck">
 <label><input type="checkbox" name="challenges" value="Finding reliable primary regulatory sources">Finding reliable primary regulatory sources</label>
 <label><input type="checkbox" name="challenges" value="Understanding rules across jurisdictions">Understanding rules across jurisdictions</label>
@@ -162,10 +180,13 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <label><input type="checkbox" name="interests" value="Professional community">Professional community</label>
 <label><input type="checkbox" name="interests" value="Institutional data or API services">Institutional data or API services</label>
 <label><input type="checkbox" name="interests" value="Research reports and publications">Research reports and publications</label></div></fieldset>
-<label>Which jurisdictions or regions matter most to you?<input name="j" maxlength="300" placeholder="e.g. India, EU, UK, UAE, United States"></label>
+<label>Which jurisdictions or regions matter most to you?<input name="jurisdictions" maxlength="300" placeholder="e.g. India, EU, UK, UAE, United States"></label>
 <label>What is the most important capability LexChain should prioritise?<textarea name="priority" maxlength="1200" rows="3" placeholder="Share a practical need or suggestion"></textarea></label>
-<label>Email (optional; only for a follow-up request)<input name="e" type="email" maxlength="254"></label>
-<button class="btn" type="submit">Submit consultation response</button></form>
+<label>Email (optional; only for a follow-up request)<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+<label class="consent"><input type="checkbox" name="consent" value="yes"> If I provide an email address, I agree that it may be used to respond to my request.</label>
+<button class="btn" type="submit">Submit consultation response</button>
+<p class="form-status note" role="status" aria-live="polite"></p>
+</form>
 <p class="note">Consultation submissions are not yet being collected. The form will be enabled only after the operating entity, privacy contact, data handling and retention arrangements are confirmed and published.</p></div></section>
 
 <section id="join" class="alt"><div class="w"><h2>Participate when the consultation opens</h2>

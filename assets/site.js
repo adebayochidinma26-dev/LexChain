@@ -5,7 +5,7 @@
 
   // Two-key activation: browser preview and private server configuration must both be approved.
   // Keep form fields interactive for preview, but prevent all browser submissions while closed.
-  ['f1', 'f2', 'f3'].forEach(id => {
+  ['f1', 'f2'].forEach(id => {
     const form = $(id);
     if (!form) return;
     const enabled = form.dataset.submissionsEnabled === 'true';
@@ -29,6 +29,40 @@
         submit.textContent = 'Submitting…';
       }
     });
+  });
+
+  // Original LexChain consultation flow: prepare an email; do not post or store responses.
+  const survey = $('f3');
+  survey?.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(survey);
+    const body = [
+      'Role: ' + data.get('r'),
+      'Interested in: ' + (data.getAll('fmt').join(', ') || '(none selected)'),
+      'Most I would pay monthly for the professional tier: ' + data.get('m'),
+      'Most I would pay for one certification course: ' + data.get('s'),
+      'Jurisdictions: ' + (data.get('j') || '(not specified)'),
+      'Email (optional): ' + (data.get('e') || '(not provided)')
+    ].join('\\n');
+    const subject = 'LexChain pricing and format survey';
+    $('mbt').value = 'To: contact@lexchain.org\\nSubject: ' + subject + '\\n\\n' + body;
+    $('mb').hidden = false;
+    const status = survey.querySelector('.form-status');
+    if (status) status.textContent = 'Your answers are ready. Send the email that opens, or copy the answers below.';
+    $('mc').onclick = async () => {
+      const text = $('mbt').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        $('mc').textContent = 'Copied';
+      } catch (_) {
+        $('mbt').focus();
+        $('mbt').select();
+        document.execCommand('copy');
+        $('mc').textContent = 'Copied — paste into your email';
+      }
+    };
+    $('mx').onclick = () => { $('mb').hidden = true; };
+    window.location.href = 'mailto:contact@lexchain.org?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 
   // Educational scam-awareness quiz. No personal information is requested or transmitted.

@@ -244,7 +244,8 @@ final class Leads
             $this->locked('transaction.json', fn(string $raw): array => [$journal, null]);
             $this->appendTransactionRecord('leads.log', $lead, $id);
             foreach ($mail as $entry) {
-                $this->appendTransactionRecord('outbox.log', $entry, $id);
+                $notification = $this->open($entry);
+                $this->appendTransactionRecord('outbox.log', $entry, $id, $notification['to']);
             }
             $this->locked('transaction.json', fn(string $raw): array => ['', null]);
         });

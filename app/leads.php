@@ -57,7 +57,7 @@ final class Leads
         'retention_days' => 540, // provisional fallback only; replace with an approved retention period before activation
         'max_per_visitor' => 10, // submissions an hour
         'max_total' => 300,
-        'public_submissions_enabled' => true,
+        'public_submissions_enabled' => false,
     ];
 
     public readonly array $config;
@@ -66,8 +66,8 @@ final class Leads
     private string $key;
 
     /**
-     * Public collection is active unless explicitly switched off for maintenance
-     * with LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=0.
+     * Public collection remains disabled unless explicitly enabled in private config
+     * or explicitly overridden with LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=1.
      */
     public static function publicSubmissionsEnabled(): bool
     {

@@ -133,7 +133,6 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
 <label>Organisation<input name="organisation" maxlength="160" autocomplete="organization" required></label>
 <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
-<label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
 <label>Jurisdictions you need<input name="jurisdictions" maxlength="300" placeholder="e.g. India, EU, UAE, US"></label>
 <label>Expected use<select name="use"><option>Tax or accounting software</option><option>Fintech or exchange compliance</option><option>Law or audit practice</option><option>Research or other</option></select></label>
 <label class="consent"><input type="checkbox" name="consent" value="yes" required> I have read the <a href="privacy/">Privacy Notice</a> and agree that my details may be used to review this institutional expression of interest and contact me about it.</label>
@@ -148,7 +147,7 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <div><b>Set criteria</b><span>Any future contributor process would define eligibility and verification requirements transparently.</span></div>
 <div><b>Author and review</b><span>Potential contributions may include research, source identification, peer review and educational material.</span></div>
 <div><b>Agree attribution</b><span>Any future attribution and review process would be agreed before publication. Contributors would not provide individual legal advice through the platform.</span></div></div>
-<form id="f2" method="post" action="/api/submit.php" data-submissions-enabled="false">
+<form id="f2" method="post" action="/api/submit.php" >
 <input type="hidden" name="form" value="contributor">
 <div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
@@ -168,14 +167,24 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 
 <section id="survey"><div class="w"><h2>Help us build what you’d actually pay for</h2>
 <p class="lead">One minute, five questions. Your answers shape which courses, tiers and tools LexChain builds first and at what price. Nothing is charged and nothing is stored on this page.</p>
-<form id="f3">
-<fieldset><legend>Who are you?</legend><select name="r"><option>Crypto or NFT trader / collector</option><option>Compliance or tax professional</option><option>Lawyer or chartered accountant</option><option>Fintech or tax-software team</option><option>University or professional body</option><option>Bank, payment or insurance firm</option><option>Other</option></select></fieldset>
-<fieldset><legend>What interests you? (pick any)</legend><div class="ck"><label><input type="checkbox" name="fmt" value="Free community and datasets">Free community and datasets</label><label><input type="checkbox" name="fmt" value="Certification courses">Certification courses with a verifiable credential</label><label><input type="checkbox" name="fmt" value="Team licences with CLE/CPE credit">Team licences with CLE/CPE credit</label><label><input type="checkbox" name="fmt" value="Professional alerts tier">Professional tier: change alerts and cited checklists</label><label><input type="checkbox" name="fmt" value="Free scam-prevention training">Free scam-prevention training for customers or staff</label><label><input type="checkbox" name="fmt" value="Annual regulation report">Annual State of Crypto Regulation report</label><label><input type="checkbox" name="fmt" value="Curriculum licensing">Licensing the curriculum for my institution</label></div></fieldset>
-<div class="two"><fieldset><legend>Most you’d pay per month for the professional tier</legend><select name="m"><option>Free only</option><option>$15</option><option>$29</option><option>$49</option><option>$99</option></select></fieldset>
-<fieldset><legend>Most you’d pay for one certification course</legend><select name="s"><option>Under $149</option><option>$149</option><option>$299</option><option>$499</option></select></fieldset></div>
-<label>Jurisdictions that matter most to you<input name="j" placeholder="e.g. India, EU, UAE, US"></label>
-<label>Email, if you’d like us to follow up (optional)<input name="e" type="email"></label>
-<button class="btn" type="submit">Send my answers</button></form>
+<form id="f3" method="post" action="/api/submit.php">
+<input type="hidden" name="form" value="survey">
+<fieldset><legend>Who are you?</legend><select name="role"><option>Crypto or NFT trader / collector</option><option>Compliance or tax professional</option><option>Lawyer or chartered accountant</option><option>Fintech or tax-software team</option><option>University or professional body</option><option>Bank, payment or insurance firm</option><option>Other</option></select></fieldset>
+<fieldset><legend>What interests you? (pick any)</legend><div class="ck">
+<label><input type="checkbox" name="interests[]" value="Free community and datasets">Free community and datasets</label>
+<label><input type="checkbox" name="interests[]" value="Certification courses">Certification courses with a verifiable credential</label>
+<label><input type="checkbox" name="interests[]" value="Team licences with CLE/CPE credit">Team licences with CLE/CPE credit</label>
+<label><input type="checkbox" name="interests[]" value="Professional alerts tier">Professional tier: change alerts and cited checklists</label>
+<label><input type="checkbox" name="interests[]" value="Free scam-prevention training">Free scam-prevention training for customers or staff</label>
+<label><input type="checkbox" name="interests[]" value="Annual regulation report">Annual State of Crypto Regulation report</label>
+<label><input type="checkbox" name="interests[]" value="Curriculum licensing">Licensing the curriculum for my institution</label></div></fieldset>
+<div class="two"><fieldset><legend>Most you’d pay per month for the professional tier</legend><select name="monthly"><option>Free only</option><option>$15</option><option>$29</option><option>$49</option><option>$99</option></select></fieldset>
+<fieldset><legend>Most you’d pay for one certification course</legend><select name="course_price"><option>Under $149</option><option>$149</option><option>$299</option><option>$499</option></select></fieldset></div>
+<label>Jurisdictions that matter most to you<input name="jurisdictions" maxlength="300" placeholder="e.g. India, EU, UAE, US"></label>
+<label>Email, if you’d like us to follow up (optional)<input name="email" type="email" maxlength="254"></label>
+<label>Comments or suggestions (optional)<textarea name="comments" maxlength="3000" rows="3"></textarea></label>
+<label>Partnership proposal (optional)<textarea name="partnership" maxlength="3000" rows="3"></textarea></label>
+<button class="btn" type="submit">Send my answers</button><p class="form-status note" role="status" aria-live="polite"></p></form>
 <p class="note">Opens a ready-written email to contact@lexchain.org, or provides the answers for you to copy if your email app does not open. Answers are used only to prioritise what we build.</p>
 <div id="mb" hidden style="margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
 <b class="sans">If your email app did not open, copy this and send it to contact@lexchain.org</b>
@@ -193,8 +202,15 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <p style="margin-top:22px"><a class="btn o2" href="#survey">View the consultation questions</a> <span class="note">Consultation submissions are currently disabled. A verified public contact channel will be published before they open.</span></p></div></section>
 
 </main>
-<footer><div class="w"><b>LexChain (lexchain.org)</b> — public preview.<br>
+<section id="contact" class="alt"><div class="w"><h2>Contact LexChain</h2><p class="lead">Send an enquiry, suggestion or partnership proposal to the LexChain team.</p>
+<form id="f4" method="post" action="/api/submit.php"><input type="hidden" name="form" value="contact">
+<label>Name<input name="name" maxlength="120" required></label>
+<label>Email<input name="email" type="email" maxlength="254" required></label>
+<label>Organisation (optional)<input name="organisation" maxlength="160"></label>
+<label>Message type<select name="category"><option>General enquiry</option><option>Suggestion</option><option>Partnership proposal</option><option>Other</option></select></label>
+<label>Message<textarea name="message" maxlength="4000" rows="5" required></textarea></label>
+<button class="btn" type="submit">Send message</button><p class="form-status note" role="status" aria-live="polite"></p></form></div></section><footer><div class="w"><b>LexChain (lexchain.org)</b> — public preview.<br>
 Pre-launch public preview. No regulatory dataset, API, course, credential or professional service is currently offered. Material is general information, not legal, tax, financial or investment advice. Never share seed phrases, private keys or wallet access.<br>
 <a href="privacy/" style="color:#4aa3df">Privacy</a> · <a href="terms/" style="color:#4aa3df">Terms</a><br><span>Powered by <a href="https://aundigital.com" target="_blank" rel="noopener noreferrer" style="color:#4aa3df">AUN Digital</a></span></div></footer>
-<script data-cfasync="false" src="assets/site.js?v=6"></script>
+<script data-cfasync="false" src="assets/site.js?v=7"></script>
 </body></html>

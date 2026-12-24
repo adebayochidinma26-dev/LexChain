@@ -328,16 +328,16 @@ final class Leads
         $this->locked('transaction.json', fn(string $raw): array => ['', null]);
     }
 
-    private function appendTransactionRecord(string $name, string $line, string $id): void
+    private function appendTransactionRecord(string $name, string $line, string $id, ?string $recipient = null): void
     {
-        $this->locked($name, function (string $raw) use ($line, $id): array {
-            foreach (array_filter(explode("\\n", $raw)) as $existing) {
+        $this->locked($name, function (string $raw) use ($line, $id, $recipient): array {
+            foreach (array_filter(explode("\n", $raw)) as $existing) {
                 $row = $this->open($existing);
-                if (($row['id'] ?? null) === $id) {
+                if (($row['id'] ?? null) === $id && ($recipient === null || ($row['to'] ?? null) === $recipient)) {
                     return [$raw, null];
                 }
             }
-            return [$raw . $line . "\\n", null];
+            return [$raw . $line . "\n", null];
         });
     }
 

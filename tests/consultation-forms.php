@@ -191,39 +191,48 @@ if (function_exists('proc_open')) {
     file_put_contents($concurrentProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'notify_to' => [], 'retention_days' => 540, 'max_per_visitor' => 10, 'max_total' => 300];");
     putenv('LEXCHAIN_PRIVATE=' . $concurrentProbe);
     $workerCode = 'require ' . var_export(dirname(__DIR__) . '/app/leads.php', true) . ';'
-        . '$l = new Leads();'
+        . 'try { $l = new Leads();'
         . 'for ($n = 0; $n < 8; $n++) {'
         . '$l->save("survey", ["email" => "", "worker" => ' . 'WORKER_ID' . ', "sequence" => (string) $n]);'
-        . '}';
+        . '} echo "WORKER_OK";'
+        . '} catch (Throwable $e) { fwrite(STDERR, get_class($e) . ": " . $e->getMessage()); exit(2); }';
     $workers = [];
     for ($worker = 0; $worker < 6; $worker++) {
         $code = str_replace('WORKER_ID', var_export((string) $worker, true), $workerCode);
+        $stdoutPath = $concurrentProbe . '/worker-' . $worker . '.out';
+        $stderrPath = $concurrentProbe . '/worker-' . $worker . '.err';
         $pipes = [];
         $process = proc_open([PHP_BINARY, '-r', $code], [
             0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w'],
+            1 => ['file', $stdoutPath, 'w'],
+            2 => ['file', $stderrPath, 'w'],
         ], $pipes);
         if (!is_resource($process)) {
-            fwrite(STDERR, "FAIL could not start concurrent storage worker" . PHP_EOL);
+            fwrite(STDERR, "FAIL could not start concurrent storage worker " . $worker . PHP_EOL);
             exit(1);
         }
         fclose($pipes[0]);
-        $workers[] = [$process, $pipes[1], $pipes[2]];
+        $workers[] = [$worker, $process, $stdoutPath, $stderrPath];
     }
     $childrenOk = true;
-    foreach ($workers as [$process, $stdout, $stderr]) {
-        stream_get_contents($stdout);
-        stream_get_contents($stderr);
-        fclose($stdout);
-        fclose($stderr);
-        if (proc_close($process) !== 0) {
+    foreach ($workers as [$worker, $process, $stdoutPath, $stderrPath]) {
+        $exitCode = proc_close($process);
+        if ($exitCode !== 0) {
             $childrenOk = false;
+            fwrite(STDERR, "WORKER " . $worker . " EXIT " . $exitCode . PHP_EOL);
+            if (is_file($stderrPath)) {
+                fwrite(STDERR, "WORKER " . $worker . " STDERR: " . file_get_contents($stderrPath) . PHP_EOL);
+            }
         }
     }
     $storedRows = (new Leads())->all();
     if (!$childrenOk || count($storedRows) !== 48) {
-        fwrite(STDERR, "FAIL concurrent appends lost or failed to persist records; expected 48, got " . count($storedRows) . PHP_EOL);
+        $counts = [];
+        foreach ($storedRows as $row) {
+            $id = (string) ($row['fields']['worker'] ?? 'missing');
+            $counts[$id] = ($counts[$id] ?? 0) + 1;
+        }
+        fwrite(STDERR, "FAIL concurrent appends lost or failed to persist records; expected 48, got " . count($storedRows) . "; per-worker=" . json_encode($counts) . PHP_EOL);
         exit(1);
     }
     echo "PASS concurrent submissions preserve all 48 records alongside retention" . PHP_EOL;

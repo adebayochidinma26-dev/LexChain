@@ -16,10 +16,17 @@ command -v curl >/dev/null 2>&1 && ok "curl available" || bad "curl is required"
 missing=
 for f in .htaccess .gitignore index.html 404.html robots.txt sitemap.xml site.webmanifest favicon.ico \
   privacy/index.html terms/index.html assets/site.js assets/og-image.png api/submit.php app/leads.php \
-  app/PHPMailer/PHPMailer.php; do
+  app/PHPMailer/PHPMailer.php deploy/Dockerfile deploy/nginx.conf docker-compose.yml; do
   [ -s "$f" ] || missing="$missing $f"
 done
 [ -z "$missing" ] && ok "all files present" || bad "missing:$missing"
+
+grep -Fq "LEXCHAIN_PRIVATE: /var/lib/lexchain-private" docker-compose.yml \\
+  && ok "private data mounted separately from public source" || bad "private data mount missing"
+grep -Fq "public_submissions_enabled" app/leads.php \\
+  && ok "submission activation remains configuration-gated" || bad "submission gate missing"
+grep -Fq "fastcgi_pass lexchain-php:9000" deploy/nginx.conf \\
+  && ok "Nginx routes only the intended PHP-FPM upstream" || bad "PHP-FPM upstream missing"
 
 # Keep the reviewed vendored mailer release and licence explicit.
 [ "$(tr -d '\r\n' < app/PHPMailer/VERSION)" = "7.5.0" ] && ok "PHPMailer pinned to reviewed 7.5.0 source" || bad "unexpected PHPMailer version"

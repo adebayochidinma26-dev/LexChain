@@ -165,37 +165,23 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <div class="card"><h3>Stage 2 · Research and pilot development</h3><p>Define research standards, select pilot topics and assess technical, editorial and legal requirements.</p></div>
 <div class="card"><h3>Stage 3 · Future platform</h3><p>Subject to findings and approvals: develop selected regulatory intelligence and professional community capabilities.</p></div></div></div></section>
 
-<section id="survey"><div class="w"><h2>Help shape the LexChain public preview</h2>
-<p class="lead">Tell us about your needs, the challenges you face and which proposed capabilities would be useful. The survey is designed to inform priorities, not to sell a product. The submission facility is not yet active.</p>
-<form id="f3" method="post" action="/api/submit.php" data-submissions-enabled="false">
-<input type="hidden" name="form" value="survey">
-<div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<fieldset><legend>Which best describes you?</legend><select name="role" aria-label="Which best describes you?"><option>Individual digital-asset user / collector</option><option>Legal professional</option><option>Tax, accounting or compliance professional</option><option>Fintech, exchange or technology organisation</option><option>Academic or researcher</option><option>University or professional body</option><option>Bank, payment or financial institution</option><option>Other</option></select></fieldset>
-<fieldset><legend>What are your main challenges? (select any)</legend><div class="ck">
-<label><input type="checkbox" name="challenges[]" value="Finding reliable primary regulatory sources">Finding reliable primary regulatory sources</label>
-<label><input type="checkbox" name="challenges[]" value="Understanding rules across jurisdictions">Understanding rules across jurisdictions</label>
-<label><input type="checkbox" name="challenges[]" value="Keeping up with regulatory changes">Keeping up with regulatory changes</label>
-<label><input type="checkbox" name="challenges[]" value="Understanding tax treatment">Understanding tax treatment</label>
-<label><input type="checkbox" name="challenges[]" value="Understanding scams and consumer risks">Understanding scams and consumer risks</label>
-<label><input type="checkbox" name="challenges[]" value="Accessing professional education">Accessing professional education</label>
-<label><input type="checkbox" name="challenges[]" value="Finding professional peers or collaborators">Finding professional peers or collaborators</label>
-<label><input type="checkbox" name="challenges[]" value="Other">Other</label></div></fieldset>
-<fieldset><legend>Which proposed LexChain areas interest you? (select any)</legend><div class="ck">
-<label><input type="checkbox" name="interests[]" value="Cited jurisdiction research">Cited jurisdiction research</label>
-<label><input type="checkbox" name="interests[]" value="Regulatory change tracking">Regulatory change tracking</label>
-<label><input type="checkbox" name="interests[]" value="Professional learning programmes">Professional learning programmes</label>
-<label><input type="checkbox" name="interests[]" value="Public awareness and safety resources">Public awareness and safety resources</label>
-<label><input type="checkbox" name="interests[]" value="Professional community">Professional community</label>
-<label><input type="checkbox" name="interests[]" value="Institutional data or API services">Institutional data or API services</label>
-<label><input type="checkbox" name="interests[]" value="Research reports and publications">Research reports and publications</label></div></fieldset>
-<label>Which jurisdictions or regions matter most to you?<input name="jurisdictions" maxlength="300" placeholder="e.g. India, EU, UK, UAE, United States"></label>
-<label>What is the most important capability LexChain should prioritise?<textarea name="priority" maxlength="1200" rows="3" placeholder="Share a practical need or suggestion"></textarea></label>
-<label>Email (optional; only for a follow-up request)<input name="email" type="email" maxlength="254" autocomplete="email"></label>
-<label class="consent"><input type="checkbox" name="consent" value="yes"> If I provide an email address, I agree that it may be used to respond to my request.</label>
-<button class="btn" type="submit">Submit consultation response</button>
-<p class="form-status note" role="status" aria-live="polite"></p>
-</form>
-<p class="note">Consultation submissions are not yet being collected. The form will be enabled only after the operating entity, privacy contact, data handling and retention arrangements are confirmed and published.</p></div></section>
+<section id="survey"><div class="w"><h2>Help us build what you’d actually pay for</h2>
+<p class="lead">One minute, five questions. Your answers shape which courses, tiers and tools LexChain builds first and at what price. Nothing is charged and nothing is stored on this page.</p>
+<form id="f3">
+<fieldset><legend>Who are you?</legend><select name="r"><option>Crypto or NFT trader / collector</option><option>Compliance or tax professional</option><option>Lawyer or chartered accountant</option><option>Fintech or tax-software team</option><option>University or professional body</option><option>Bank, payment or insurance firm</option><option>Other</option></select></fieldset>
+<fieldset><legend>What interests you? (pick any)</legend><div class="ck"><label><input type="checkbox" name="fmt" value="Free community and datasets">Free community and datasets</label><label><input type="checkbox" name="fmt" value="Certification courses">Certification courses with a verifiable credential</label><label><input type="checkbox" name="fmt" value="Team licences with CLE/CPE credit">Team licences with CLE/CPE credit</label><label><input type="checkbox" name="fmt" value="Professional alerts tier">Professional tier: change alerts and cited checklists</label><label><input type="checkbox" name="fmt" value="Free scam-prevention training">Free scam-prevention training for customers or staff</label><label><input type="checkbox" name="fmt" value="Annual regulation report">Annual State of Crypto Regulation report</label><label><input type="checkbox" name="fmt" value="Curriculum licensing">Licensing the curriculum for my institution</label></div></fieldset>
+<div class="two"><fieldset><legend>Most you’d pay per month for the professional tier</legend><select name="m"><option>Free only</option><option>$15</option><option>$29</option><option>$49</option><option>$99</option></select></fieldset>
+<fieldset><legend>Most you’d pay for one certification course</legend><select name="s"><option>Under $149</option><option>$149</option><option>$299</option><option>$499</option></select></fieldset></div>
+<label>Jurisdictions that matter most to you<input name="j" placeholder="e.g. India, EU, UAE, US"></label>
+<label>Email, if you’d like us to follow up (optional)<input name="e" type="email"></label>
+<button class="btn" type="submit">Send my answers</button></form>
+<p class="note">Opens a ready-written email to contact@lexchain.org, or provides the answers for you to copy if your email app does not open. Answers are used only to prioritise what we build.</p>
+<div id="mb" hidden style="margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
+<b class="sans">If your email app did not open, copy this and send it to contact@lexchain.org</b>
+<textarea id="mbt" readonly rows="7" style="margin:10px 0"></textarea>
+<button class="btn" id="mc" type="button">Copy answers</button>
+<button class="btn o2" id="mx" type="button">Close</button>
+</div></div></section>
 
 <section id="join" class="alt"><div class="w"><h2>Participate when the consultation opens</h2>
 <p class="lead">Choose the area that best reflects your interest. This preview does not yet accept personal submissions.</p>

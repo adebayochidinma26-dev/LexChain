@@ -247,7 +247,23 @@ final class Leads
 
     public function mailOn(): bool
     {
-        return $this->config['smtp_pass'] !== '';
+        $host = trim((string) ($this->config['smtp_host'] ?? ''));
+        $user = trim((string) ($this->config['smtp_user'] ?? ''));
+        $pass = (string) ($this->config['smtp_pass'] ?? '');
+        $port = (int) ($this->config['smtp_port'] ?? 0);
+        $recipients = array_values(array_filter((array) ($this->config['notify_to'] ?? []), 'is_string'));
+
+        if ($host === '' || $port < 1 || $port > 65535 || $pass === ''
+            || filter_var($user, FILTER_VALIDATE_EMAIL) === false || $recipients === []) {
+            return false;
+        }
+
+        foreach ($recipients as $recipient) {
+            if (filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public function waiting(): int

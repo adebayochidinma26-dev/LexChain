@@ -3,12 +3,27 @@
   'use strict';
   const $ = id => document.getElementById(id);
 
-  // Public consultation collection is intentionally disabled in this release.
+  // Two-key activation: the public page and private server configuration must both be approved.
+  // Keep the browser controls closed until the privacy and operating arrangements are approved.
   ['f1', 'f2', 'f3'].forEach(id => {
     const form = $(id);
     if (!form) return;
-    form.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = true; });
-    form.setAttribute('aria-disabled', 'true');
+    const enabled = form.dataset.submissionsEnabled === 'true';
+    if (!enabled) {
+      form.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = true; });
+      form.setAttribute('aria-disabled', 'true');
+      const status = form.querySelector('.form-status');
+      if (status) status.textContent = 'The consultation submission facility is not yet open. No information will be transmitted or stored.';
+      return;
+    }
+    form.removeAttribute('aria-disabled');
+    form.addEventListener('submit', () => {
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Submitting…';
+      }
+    });
   });
 
   // Educational scam-awareness quiz. No personal information is requested or transmitted.

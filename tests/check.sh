@@ -82,6 +82,8 @@ post "invalid email rejected" 422 --data-urlencode 'form=waitlist' --data-urlenc
 post "bot trap ignored" 200 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=bot@example.com' --data-urlencode 'website=filled'
 rows=$("$PHP" app/manage.php export | tail -n +2 | wc -l | tr -d ' ')
 [ "$rows" = 5 ] || { echo "Expected five saved submissions, found $rows"; exit 1; }
+queued=$("$PHP" -r 'require "app/leads.php"; echo (new Leads())->waiting();')
+[ "$queued" = 10 ] || { echo "Expected ten recipient-specific notifications for five submissions, found $queued"; exit 1; }
 if grep -q 'example.com' "$tmp/private/data/leads.log"; then echo "Submission data is not encrypted"; exit 1; fi
-echo "PASS five submissions recorded as encrypted data; bot submission ignored"
+echo "PASS five submissions recorded as encrypted data; ten recipient-specific notifications queued; bot submission ignored"
 echo "All LexChain checks passed."

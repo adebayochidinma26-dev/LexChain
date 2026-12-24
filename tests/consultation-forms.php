@@ -184,6 +184,50 @@ if (!$writeRejected || !is_dir($blockedTarget) || $tempFiles !== []) {
 }
 echo "PASS failed atomic replacement preserves destination and removes temporary files" . PHP_EOL;
 
+// A failed outbox commit must leave an encrypted journal that repairs both
+// destinations exactly once on the next transaction-aware read.
+$transactionProbe = sys_get_temp_dir() . '/lexchain-transaction-probe-' . bin2hex(random_bytes(8));
+mkdir($transactionProbe, 0700, true);
+file_put_contents($transactionProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'notify_to' => ['one@example.com', 'two@example.com'], 'retention_days' => 540, 'max_per_visitor' => 10, 'max_total' => 300];");
+putenv('LEXCHAIN_PRIVATE=' . $transactionProbe);
+$transactionLeads = new Leads();
+if (!mkdir($transactionProbe . '/data/outbox.log', 0700)) {
+    fwrite(STDERR, "FAIL could not prepare outbox transaction failure fixture" . PHP_EOL);
+    exit(1);
+}
+$transactionRejected = false;
+try {
+    $transactionLeads->save('survey', ['email' => '']);
+} catch (RuntimeException $e) {
+    $transactionRejected = true;
+}
+if (!$transactionRejected || !is_file($transactionProbe . '/data/transaction.json')) {
+    fwrite(STDERR, "FAIL failed outbox commit must retain its recovery journal" . PHP_EOL);
+    exit(1);
+}
+rmdir($transactionProbe . '/data/outbox.log');
+$recoveredWaiting = $transactionLeads->waiting();
+$recoveredRows = $transactionLeads->all();
+$recoveredAgain = $transactionLeads->waiting();
+if (count($recoveredRows) !== 1 || $recoveredWaiting !== 2 || $recoveredAgain !== 2
+    || file_get_contents($transactionProbe . '/data/transaction.json') !== '') {
+    fwrite(STDERR, "FAIL transaction recovery must restore one lead and both notifications exactly once" . PHP_EOL);
+    exit(1);
+}
+echo "PASS interrupted submission transaction recovers one lead and all recipient notifications exactly once" . PHP_EOL;
+foreach (glob($transactionProbe . '/data/*') ?: [] as $file) {
+    if (is_file($file)) unlink($file);
+}
+foreach (glob($transactionProbe . '/data/.*') ?: [] as $file) {
+    if (is_file($file)) unlink($file);
+}
+if (is_dir($transactionProbe . '/data')) rmdir($transactionProbe . '/data');
+foreach ([$transactionProbe . '/.htaccess', $transactionProbe . '/secret.key', $transactionProbe . '/config.php'] as $file) {
+    if (is_file($file)) unlink($file);
+}
+if (is_dir($transactionProbe)) rmdir($transactionProbe);
+putenv('LEXCHAIN_PRIVATE');
+
 // Exercise concurrent append and retention operations using independent PHP CLI workers.
 if (function_exists('proc_open')) {
     $concurrentProbe = sys_get_temp_dir() . '/lexchain-concurrent-' . bin2hex(random_bytes(8));

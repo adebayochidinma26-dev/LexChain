@@ -64,12 +64,16 @@ post() {
   [ "$actual" = "$expected" ] || { echo "$label: expected $expected, got $actual"; cat "$tmp/response.json"; exit 1; }
   echo "PASS $label ($actual)"
 }
+unset LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED
+start_server
+post "missing private config fails closed" 503 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=a@example.com'
+[ ! -e "$tmp/private/data" ] && [ ! -e "$tmp/private/secret.key" ]
+stop_server
 mkdir -p "$tmp/private"
 cat >"$tmp/private/config.php" <<'PHP'
 <?php
 return ['public_submissions_enabled' => false];
 PHP
-unset LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED
 start_server
 post "private config collection-off switch" 503 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=a@example.com'
 [ ! -e "$tmp/private/data" ] && [ ! -e "$tmp/private/secret.key" ]

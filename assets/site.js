@@ -3,66 +3,32 @@
   'use strict';
   const $ = id => document.getElementById(id);
 
-  // Two-key activation: browser preview and private server configuration must both be approved.
-  // Keep form fields interactive for preview, but prevent all browser submissions while closed.
-  ['f1', 'f2'].forEach(id => {
+  // Send all public forms to the encrypted server-side submissions endpoint.
+  ['f1', 'f2', 'f3'].forEach(id => {
     const form = $(id);
     if (!form) return;
-    const enabled = form.dataset.submissionsEnabled === 'true';
-    const status = form.querySelector('.form-status');
-
-    if (!enabled) {
-      form.setAttribute('aria-disabled', 'true');
-      if (status) status.textContent = 'Preview mode: you can explore and complete the fields, but consultation responses are not being accepted. Nothing will be submitted or stored.';
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        if (status) status.textContent = 'The consultation channel is not yet open. Your entries have remained in this browser and have not been submitted.';
-      });
-      return;
-    }
-
-    form.removeAttribute('aria-disabled');
-    form.addEventListener('submit', () => {
-      const submit = form.querySelector('button[type="submit"]');
-      if (submit) {
-        submit.disabled = true;
-        submit.textContent = 'Submitting…';
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      const original = button?.textContent || 'Submit';
+      const status = form.querySelector('.form-status') || document.createElement('p');
+      status.className = 'form-status note';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      if (!status.parentNode) form.append(status);
+      if (button) { button.disabled = true; button.textContent = 'Submitting…'; }
+      try {
+        const response = await fetch('/api/submit.php', { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.message || 'Submission failed. Please try again.');
+        status.textContent = result.message || 'Thank you. Your submission has been received.';
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message || 'We could not submit your response. Please try again.';
+      } finally {
+        if (button) { button.disabled = false; button.textContent = original; }
       }
     });
-  });
-
-  // Original LexChain consultation flow: prepare an email; do not post or store responses.
-  const survey = $('f3');
-  survey?.addEventListener('submit', event => {
-    event.preventDefault();
-    const data = new FormData(survey);
-    const body = [
-      'Role: ' + data.get('r'),
-      'Interested in: ' + (data.getAll('fmt').join(', ') || '(none selected)'),
-      'Most I would pay monthly for the professional tier: ' + data.get('m'),
-      'Most I would pay for one certification course: ' + data.get('s'),
-      'Jurisdictions: ' + (data.get('j') || '(not specified)'),
-      'Email (optional): ' + (data.get('e') || '(not provided)')
-    ].join('\n');
-    const subject = 'LexChain pricing and format survey';
-    $('mbt').value = 'To: contact@lexchain.org\nSubject: ' + subject + '\n\n' + body;
-    $('mb').hidden = false;
-    const status = survey.querySelector('.form-status');
-    if (status) status.textContent = 'Your answers are ready. Send the email that opens, or copy the answers below.';
-    $('mc').onclick = async () => {
-      const text = $('mbt').value;
-      try {
-        await navigator.clipboard.writeText(text);
-        $('mc').textContent = 'Copied';
-      } catch (_) {
-        $('mbt').focus();
-        $('mbt').select();
-        document.execCommand('copy');
-        $('mc').textContent = 'Copied — paste into your email';
-      }
-    };
-    $('mx').onclick = () => { $('mb').hidden = true; };
-    window.location.href = 'mailto:contact@lexchain.org?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 
   // Educational scam-awareness quiz. No personal information is requested or transmitted.

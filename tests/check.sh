@@ -49,7 +49,6 @@ done
 
 tmp=$(mktemp -d)
 export LEXCHAIN_PRIVATE="$tmp/private"
-export LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=0
 start_server() {
   "$PHP" -S 127.0.0.1:8765 >>"$tmp/server.log" 2>&1 &
   server=$!
@@ -58,7 +57,6 @@ start_server() {
 }
 stop_server() { kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; }
 trap 'stop_server; rm -rf "$tmp"' EXIT
-start_server
 post() {
   local label=$1 expected=$2 actual
   shift 2
@@ -66,19 +64,32 @@ post() {
   [ "$actual" = "$expected" ] || { echo "$label: expected $expected, got $actual"; cat "$tmp/response.json"; exit 1; }
   echo "PASS $label ($actual)"
 }
-post "explicit collection-off switch" 503 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=a@example.com'
-[ ! -e "$tmp/private" ]
+mkdir -p "$tmp/private"
+cat >"$tmp/private/config.php" <<'PHP'
+<?php
+return ['public_submissions_enabled' => false];
+PHP
+unset LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED
+start_server
+post "private config collection-off switch" 503 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=a@example.com'
+[ ! -e "$tmp/private/data" ] && [ ! -e "$tmp/private/secret.key" ]
+stop_server
+rm -rf "$tmp/private"
+export LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=0
+start_server
+post "environment collection-off override" 503 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=a@example.com'
+[ ! -e "$tmp/private/data" ] && [ ! -e "$tmp/private/secret.key" ]
 post "GET rejected" 405 -X GET
 post "unknown form rejected" 400 --data-urlencode 'form=unknown'
 post "cross-site request rejected" 403 -H 'Sec-Fetch-Site: cross-site' --data-urlencode 'form=waitlist'
 stop_server
 export LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=1
-start_server
 mkdir -p "$tmp/private"
 cat >"$tmp/private/config.php" <<'PHP'
 <?php
 return ['public_submissions_enabled' => true, 'notify_to' => [], 'smtp_host' => 'smtp.hostinger.com', 'smtp_user' => '', 'smtp_pass' => ''];
 PHP
+start_server
 post "early-access waitlist" 200 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=a@example.com'
 post "institutional letter of intent" 200 --data-urlencode 'form=loi' --data-urlencode 'name=Test Person' --data-urlencode 'organisation=Example Org' --data-urlencode 'email=b@example.com' --data-urlencode 'jurisdictions=India' --data-urlencode 'use=Research or other'
 post "founding contributor application" 200 --data-urlencode 'form=contributor' --data-urlencode 'name=Test Person' --data-urlencode 'email=c@example.com' --data-urlencode 'credential=ICAI' --data-urlencode 'jurisdictions=India'

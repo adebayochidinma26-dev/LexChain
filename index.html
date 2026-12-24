@@ -119,7 +119,7 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <div class="card"><h3>Areas we would like to understand</h3><ul><li>Jurisdictions and regulatory topics relevant to your work</li><li>Preferred data formats and source citation requirements</li><li>Research and update workflows</li><li>Potential institutional collaboration</li></ul></div>
 <div class="card"><h3>What a letter of intent is</h3><p>A non-binding indication of the challenges your organisation faces and the types of research or information services that may be useful. No service, price or delivery commitment is being offered.</p></div>
 </div>
-<form id="f1" method="post" action="/api/submit.php">
+<form id="f1" method="post" action="/api/submit.php" data-submissions-enabled="false">
 <input type="hidden" name="form" value="loi">
 <div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
@@ -139,7 +139,7 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <div><b>Set criteria</b><span>Any future contributor process would define eligibility and verification requirements transparently.</span></div>
 <div><b>Author and review</b><span>Potential contributions may include research, source identification, peer review and educational material.</span></div>
 <div><b>Agree attribution</b><span>Any future attribution and review process would be agreed before publication. Contributors would not provide individual legal advice through the platform.</span></div></div>
-<form id="f2" method="post" action="/api/submit.php">
+<form id="f2" method="post" action="/api/submit.php" data-submissions-enabled="false">
 <input type="hidden" name="form" value="contributor">
 <div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
@@ -159,7 +159,7 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 
 <section id="survey"><div class="w"><h2>Help shape the LexChain public preview</h2>
 <p class="lead">Tell us about your needs, the challenges you face and which proposed capabilities would be useful. The survey is designed to inform priorities, not to sell a product. The submission facility is not yet active.</p>
-<form id="f3" method="post" action="/api/submit.php">
+<form id="f3" method="post" action="/api/submit.php" data-submissions-enabled="false">
 <input type="hidden" name="form" value="survey">
 <div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <fieldset><legend>Which best describes you?</legend><select name="role" aria-label="Which best describes you?"><option>Individual digital-asset user / collector</option><option>Legal professional</option><option>Tax, accounting or compliance professional</option><option>Fintech, exchange or technology organisation</option><option>Academic or researcher</option><option>University or professional body</option><option>Bank, payment or financial institution</option><option>Other</option></select></fieldset>

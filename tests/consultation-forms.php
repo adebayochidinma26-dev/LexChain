@@ -198,12 +198,20 @@ foreach (glob($failureProbe . '/data/.*') ?: [] as $file) {
 if (is_dir($failureProbe . '/data')) {
     rmdir($failureProbe . '/data');
 }
-foreach (glob($failureProbe . '/*') ?: [] as $file) {
-    if (is_file($file)) {
-        unlink($file);
+foreach ([
+    $failureProbe . '/.htaccess',
+    $failureProbe . '/secret.key',
+    $failureProbe . '/config.php',
+] as $file) {
+    if (is_file($file) && !unlink($file)) {
+        fwrite(STDERR, "FAIL could not clean atomic-write test file" . PHP_EOL);
+        exit(1);
     }
 }
-rmdir($failureProbe);
+if (is_dir($failureProbe) && !rmdir($failureProbe)) {
+    fwrite(STDERR, "FAIL could not clean atomic-write test directory" . PHP_EOL);
+    exit(1);
+}
 putenv('LEXCHAIN_PRIVATE');
 // Remove known generated files explicitly, including hidden private files.
 foreach ([

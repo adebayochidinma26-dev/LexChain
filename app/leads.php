@@ -208,16 +208,29 @@ final class Leads
 
     public function save(string $form, array $fields): void
     {
-        $row = ['at' => gmdate('c'), 'form' => $form, 'notice' => self::NOTICE, 'fields' => $fields];
-        $line = $this->seal($row);
-        // Use the same stable sidecar lock as retention/erasure. LOCK_EX on the
-        // data inode alone is insufficient because keep() atomically replaces it.
-        $this->locked('leads.log', fn(string $raw): array => [$raw . $line . "\n", null]);
-        // One entry per recipient, so a problem with one inbox never holds up or repeats the other.
-        foreach ((array) $this->config['notify_to'] as $to) {
-            $mail = $this->seal($row + ['to' => $to]);
-            $this->locked('outbox.log', fn(string $raw): array => [$raw . $mail . "\n", null]);
-        }
+        $this->transaction(function () use ($form, $fields): void {
+            $id = bin2hex(random_bytes(16));
+            $row = ['id' => $id, 'at' => gmdate('c'), 'form' => $form, 'notice' => self::NOTICE, 'fields' => $fields];
+            $lead = $this->seal($row);
+            $mail = [];
+            foreach ((array) $this->config['notify_to'] as $to) {
+                if (!is_string($to) || filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
+                    throw new RuntimeException('notification recipient configuration is invalid');
+                }
+                $mail[] = $this->seal($row + ['to' => $to]);
+            }
+
+            // The journal contains ciphertext only. Once durable, replay is safe:
+            // each destination is checked for this transaction ID before appending.
+            $journal = json_encode(['id' => $id, 'lead' => $lead, 'mail' => $mail], JSON_THROW_ON_ERROR);
+            $this->locked('transaction.json', fn(string $raw): array => [$journal, null]);
+            $this->appendTransactionRecord('leads.log', $lead, $id);
+            foreach ($mail as $entry) {
+                $this->appendTransactionRecord('outbox.log', $entry, $id);
+            }
+            $this->locked('transaction.json', fn(string $raw): array => ['', null]);
+        });
+
         $stamp = $this->data . '/purged';
         if (!is_file($stamp) || filemtime($stamp) < time() - 86400) {
             touch($stamp);
@@ -246,13 +259,86 @@ final class Leads
 
     private function keep(callable $want): int
     {
-        $sift = function (string $raw) use ($want): array {
-            $lines = array_filter(explode("\n", $raw));
-            $kept = array_filter($lines, fn($l) => $want($this->open($l)));
-            return [$kept ? implode("\n", $kept) . "\n" : '', count($lines) - count($kept)];
-        };
-        $this->locked('outbox.log', $sift);
-        return $this->locked('leads.log', $sift);
+        return $this->transaction(function () use ($want): int {
+            $sift = function (string $raw) use ($want): array {
+                $lines = array_filter(explode("\n", $raw));
+                $kept = array_filter($lines, fn($l) => $want($this->open($l)));
+                return [$kept ? implode("\n", $kept) . "\n" : '', count($lines) - count($kept)];
+            };
+            $this->locked('outbox.log', $sift);
+            return $this->locked('leads.log', $sift);
+        });
+    }
+
+    /**
+     * Serialise cross-file submission operations. The write-ahead journal is
+     * encrypted at rest (it contains sealed records only) and replayed before
+     * any subsequent read, append, retention or erasure operation.
+     */
+    private function transaction(callable $work): mixed
+    {
+        $lock = @fopen($this->data . '/transaction.lock', 'c');
+        if (!$lock) {
+            throw new RuntimeException('could not open submission transaction lock');
+        }
+        @chmod($this->data . '/transaction.lock', 0600);
+        try {
+            if (!flock($lock, LOCK_EX)) {
+                throw new RuntimeException('could not lock submission transaction');
+            }
+            $this->recoverTransaction();
+            return $work();
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    private function recoverTransaction(): void
+    {
+        $journal = $this->locked('transaction.json', fn(string $raw): array => [$raw, $raw]);
+        if ($journal === '') {
+            return;
+        }
+        try {
+            $tx = json_decode($journal, true, 8, JSON_THROW_ON_ERROR);
+        } catch (Throwable $e) {
+            throw new RuntimeException('submission transaction journal is damaged');
+        }
+        if (!is_array($tx) || !isset($tx['id'], $tx['lead'], $tx['mail'])
+            || !is_string($tx['id']) || !preg_match('/^[0-9a-f]{32}$/', $tx['id'])
+            || !is_string($tx['lead']) || !is_array($tx['mail'])) {
+            throw new RuntimeException('submission transaction journal is damaged');
+        }
+        $lead = $this->open($tx['lead']);
+        if (($lead['id'] ?? null) !== $tx['id']) {
+            throw new RuntimeException('submission transaction journal does not match its lead');
+        }
+        $this->appendTransactionRecord('leads.log', $tx['lead'], $tx['id']);
+        foreach ($tx['mail'] as $entry) {
+            if (!is_string($entry)) {
+                throw new RuntimeException('submission transaction journal is damaged');
+            }
+            $mail = $this->open($entry);
+            if (($mail['id'] ?? null) !== $tx['id'] || !isset($mail['to'])) {
+                throw new RuntimeException('submission transaction journal does not match its notification');
+            }
+            $this->appendTransactionRecord('outbox.log', $entry, $tx['id']);
+        }
+        $this->locked('transaction.json', fn(string $raw): array => ['', null]);
+    }
+
+    private function appendTransactionRecord(string $name, string $line, string $id): void
+    {
+        $this->locked($name, function (string $raw) use ($line, $id): array {
+            foreach (array_filter(explode("\\n", $raw)) as $existing) {
+                $row = $this->open($existing);
+                if (($row['id'] ?? null) === $id) {
+                    return [$raw, null];
+                }
+            }
+            return [$raw . $line . "\\n", null];
+        });
     }
 
     private function locked(string $name, callable $fn): mixed
@@ -362,8 +448,10 @@ final class Leads
 
     public function waiting(): int
     {
-        $file = $this->data . '/outbox.log';
-        return is_file($file) ? count(file($file, FILE_SKIP_EMPTY_LINES)) : 0;
+        return $this->transaction(function (): int {
+            $file = $this->data . '/outbox.log';
+            return is_file($file) ? count(file($file, FILE_SKIP_EMPTY_LINES)) : 0;
+        });
     }
 
     /**
@@ -400,7 +488,9 @@ final class Leads
                         continue;
                     }
                 }
-                $this->locked('outbox.log', fn(string $raw): array => [str_replace($line . "\n", '', $raw), null]);
+                $this->transaction(fn() =>
+                    $this->locked('outbox.log', fn(string $raw): array => [str_replace($line . "\n", '', $raw), null])
+                );
             }
             flock($lock, LOCK_UN);
         } while (!$failed && $this->waiting() > 0);
@@ -409,7 +499,9 @@ final class Leads
     /** @return list<string> */
     private function outbox(): array
     {
-        return $this->locked('outbox.log', fn(string $raw): array => [$raw, array_values(array_filter(explode("\n", $raw)))]);
+        return $this->transaction(fn(): array =>
+            $this->locked('outbox.log', fn(string $raw): array => [$raw, array_values(array_filter(explode("\n", $raw)))])
+        );
     }
 
     /** Send one notification. Throws on failure. */

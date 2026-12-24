@@ -42,10 +42,15 @@ done
 tmp=$(mktemp -d)
 export LEXCHAIN_PRIVATE="$tmp/private"
 export LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=0
-"$PHP" -S 127.0.0.1:8765 >"$tmp/server.log" 2>&1 &
-server=$!
-trap 'kill "$server" 2>/dev/null || true; rm -rf "$tmp"' EXIT
-for _ in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:8765/ && break; sleep 0.1; done
+start_server() {
+  "$PHP" -S 127.0.0.1:8765 >>"$tmp/server.log" 2>&1 &
+  server=$!
+  for _ in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:8765/ && return 0; sleep 0.1; done
+  return 1
+}
+stop_server() { kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; }
+trap 'stop_server; rm -rf "$tmp"' EXIT
+start_server
 post() {
   local label=$1 expected=$2 actual
   shift 2
@@ -54,11 +59,13 @@ post() {
   echo "PASS $label ($actual)"
 }
 post "explicit collection-off switch" 503 --data-urlencode 'form=waitlist' --data-urlencode 'interest=DeFi Risk' --data-urlencode 'email=a@example.com'
-[ ! -s "$tmp/private/data/leads.log" ]
+[ ! -e "$tmp/private" ]
 post "GET rejected" 405 -X GET
 post "unknown form rejected" 400 --data-urlencode 'form=unknown'
 post "cross-site request rejected" 403 -H 'Sec-Fetch-Site: cross-site' --data-urlencode 'form=waitlist'
+stop_server
 export LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED=1
+start_server
 cat >"$tmp/private/config.php" <<'PHP'
 <?php
 return ['public_submissions_enabled' => true, 'notify_to' => [], 'smtp_host' => 'smtp.hostinger.com', 'smtp_user' => '', 'smtp_pass' => ''];

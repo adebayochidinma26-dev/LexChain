@@ -1,0 +1,22 @@
+{
+  "name": "LexChain",
+  "short_name": "LexChain",
+  "description": "LexChain public preview and community consultation for a proposed digital-asset regulatory intelligence and professional knowledge initiative.",
+  "id": "/",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0b1b30",
+  "theme_color": "#0b1b30",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

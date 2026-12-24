@@ -1,0 +1,344 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Form rules, encrypted storage, rate limiting and notification. No database.
+ * Settings, submissions and the encryption key live in "lexchain-private", next to
+ * the web folder, because every GitHub deployment wipes files that aren't in the repository.
+ */
+final class Leads
+{
+    /** Date of the privacy notice people agree to. Change it when /privacy/ changes. */
+    public const NOTICE = '2026-12-24-public-preview';
+
+    public const FORMS = [
+        'waitlist' => ['subject' => 'Waitlist sign-up', 'thanks' => 'You’re on the list. We’ll email you when it opens.', 'fields' => [
+            'interest' => ['Interest', 'one' => ['Free community (early access)', 'Safe Crypto & NFT Trading', 'Crypto Compliance', 'DeFi Risk', 'NFT IP Law']],
+            'email' => ['Email', 'email' => true, 'required' => true],
+        ]],
+        'loi' => ['subject' => 'API letter of intent (non-binding)', 'thanks' => 'Letter of intent received. Thank you — we’ll be in touch by email.', 'fields' => [
+            'name' => ['Name', 'max' => 120, 'required' => true],
+            'organisation' => ['Organisation', 'max' => 160, 'required' => true],
+            'email' => ['Email', 'email' => true, 'required' => true],
+            'jurisdictions' => ['Jurisdictions', 'max' => 300],
+            'use' => ['Expected use', 'one' => ['Tax or accounting software', 'Fintech or exchange compliance', 'Law or audit practice', 'Research or other']],
+        ]],
+        'contributor' => ['subject' => 'Founding contributor application', 'thanks' => 'Application received. Thank you — we’ll be in touch by email.', 'fields' => [
+            'name' => ['Name', 'max' => 120, 'required' => true],
+            'email' => ['Email', 'email' => true, 'required' => true],
+            'credential' => ['Credential', 'max' => 200, 'required' => true],
+            'jurisdictions' => ['Jurisdictions', 'max' => 300, 'required' => true],
+        ]],
+        'survey' => ['subject' => 'Public consultation response', 'thanks' => 'Thank you. Your consultation response has been recorded.', 'fields' => [
+            'role' => ['Role', 'one' => ['Individual digital-asset user / collector', 'Legal professional', 'Tax, accounting or compliance professional', 'Fintech, exchange or technology organisation', 'Academic or researcher', 'University or professional body', 'Bank, payment or financial institution', 'Other']],
+            'challenges' => ['Main challenges', 'many' => ['Finding reliable primary regulatory sources', 'Understanding rules across jurisdictions', 'Keeping up with regulatory changes', 'Understanding tax treatment', 'Understanding scams and consumer risks', 'Accessing professional education', 'Finding professional peers or collaborators', 'Other']],
+            'interests' => ['Areas of interest', 'many' => ['Cited jurisdiction research', 'Regulatory change tracking', 'Professional learning programmes', 'Public awareness and safety resources', 'Professional community', 'Institutional data or API services', 'Research reports and publications']],
+            'jurisdictions' => ['Jurisdictions', 'max' => 300],
+            'priority' => ['Priority suggestion', 'max' => 1200],
+            'email' => ['Email', 'email' => true],
+        ]],
+    ];
+
+    private const DEFAULTS = [
+        'notify_to' => [],
+        'smtp_host' => 'smtp.hostinger.com',
+        'smtp_port' => 465,
+        'smtp_user' => '',
+        'smtp_pass' => '',
+        'retention_days' => 540, // the privacy notice promises "within 18 months"
+        'max_per_visitor' => 10, // submissions an hour
+        'max_total' => 300,
+        'public_submissions_enabled' => false,
+    ];
+
+    public readonly array $config;
+    private string $dir;
+    private string $data;
+    private string $key;
+
+    public function __construct()
+    {
+        $this->dir = getenv('LEXCHAIN_PRIVATE') ?: dirname(__DIR__, 2) . '/lexchain-private';
+        $this->data = $this->dir . '/data';
+        if (!is_dir($this->data) && !@mkdir($this->data, 0700, true)) {
+            throw new RuntimeException('cannot create ' . $this->data);
+        }
+        if (!is_file($this->dir . '/.htaccess')) { // in case it ever ends up somewhere public
+            @file_put_contents($this->dir . '/.htaccess', "Require all denied\n");
+        }
+        $file = $this->dir . '/config.php';
+        $this->config = (is_file($file) ? (array) require $file : []) + self::DEFAULTS;
+        $this->key = $this->loadKey();
+    }
+
+    public function dir(): string
+    {
+        return $this->dir;
+    }
+
+    /** Public collection is disabled until the operator and privacy arrangements are approved. */
+    public function submissionsEnabled(): bool
+    {
+        return ($this->config['public_submissions_enabled'] ?? false) === true;
+    }
+
+    /** The key is made on first use and kept apart from the data it protects. */
+    private function loadKey(): string
+    {
+        $file = $this->dir . '/secret.key';
+        if (!is_file($file)) {
+            // Never replace a lost key while there are submissions it should open.
+            if (is_file($this->data . '/leads.log') && filesize($this->data . '/leads.log') > 0) {
+                throw new RuntimeException('secret.key is missing; restore it from backup');
+            }
+            $tmp = $file . '.' . bin2hex(random_bytes(6));
+            if (@file_put_contents($tmp, bin2hex(random_bytes(32))) === false) {
+                throw new RuntimeException('private folder is not writable');
+            }
+            chmod($tmp, 0600);
+            @link($tmp, $file) || is_file($file) || @rename($tmp, $file); // first writer wins
+            if (is_file($tmp)) {
+                unlink($tmp);
+            }
+        }
+        $hex = trim((string) file_get_contents($file));
+        if (!preg_match('/^[0-9a-f]{64}$/', $hex)) {
+            throw new RuntimeException('secret.key is damaged');
+        }
+        return hex2bin($hex);
+    }
+
+    /** @return array{0: array<string,string|array>, 1: list<string>} clean values, names of bad fields */
+    public static function validate(string $form, array $in): array
+    {
+        $out = $bad = [];
+        foreach (self::FORMS[$form]['fields'] as $name => $rule) {
+            $v = $in[$name] ?? (isset($rule['many']) ? [] : '');
+            if (isset($rule['many'])) {
+                if (!is_array($v) || array_diff($v, $rule['many']) || count($v) > count($rule['many'])) {
+                    $bad[] = $name;
+                } else {
+                    $out[$name] = array_values(array_unique($v));
+                }
+                continue;
+            }
+            if (!is_string($v) || !preg_match('//u', $v)) {
+                $bad[] = $name;
+                continue;
+            }
+            $v = trim((string) preg_replace('/[\p{Cc}\p{Zl}\p{Zp}\s]+/u', ' ', $v));
+            $ok = match (true) {
+                isset($rule['one']) => in_array($v, $rule['one'], true),
+                $v === '' => empty($rule['required']),
+                isset($rule['email']) => strlen($v) <= 254 && filter_var($v, FILTER_VALIDATE_EMAIL) !== false,
+                default => (function_exists('mb_strlen') ? mb_strlen($v, 'UTF-8') : strlen($v)) <= $rule['max'],
+            };
+            $ok ? $out[$name] = $v : $bad[] = $name;
+        }
+        if (($out['email'] ?? '') !== '' && ($in['consent'] ?? '') !== 'yes') {
+            $bad[] = 'consent';
+        }
+        return [$out, $bad];
+    }
+
+    /** False when this visitor, or the site as a whole, has sent too much in the last hour. */
+    public function allow(string $ip): bool
+    {
+        if (str_contains($ip, ':') && ($bin = @inet_pton($ip)) !== false) {
+            $ip = bin2hex(substr($bin, 0, 8)); // one IPv6 household = one visitor
+        }
+        $who = substr(hash_hmac('sha256', $ip, $this->key), 0, 24);
+        return $this->locked('rate.json', function (string $raw) use ($who): array {
+            $now = time();
+            $hits = array_filter(json_decode($raw, true) ?: [], fn($h) => $h[0] > $now - 3600);
+            $mine = count(array_filter($hits, fn($h) => $h[1] === $who));
+            $ok = $mine < $this->config['max_per_visitor'] && count($hits) < $this->config['max_total'];
+            if ($ok) {
+                $hits[] = [$now, $who];
+            }
+            return [json_encode(array_values($hits)), $ok];
+        });
+    }
+
+    public function save(string $form, array $fields): void
+    {
+        $row = ['at' => gmdate('c'), 'form' => $form, 'notice' => self::NOTICE, 'fields' => $fields];
+        $line = $this->seal($row);
+        $file = $this->data . '/leads.log';
+        if (@file_put_contents($file, $line . "\n", FILE_APPEND | LOCK_EX) === false) {
+            throw new RuntimeException('could not save');
+        }
+        @chmod($file, 0600);
+        // One entry per recipient, so a problem with one inbox never holds up or repeats the other.
+        foreach ((array) $this->config['notify_to'] as $to) {
+            $mail = $this->seal($row + ['to' => $to]);
+            $this->locked('outbox.log', fn(string $raw): array => [$raw . $mail . "\n", null]);
+        }
+        $stamp = $this->data . '/purged';
+        if (!is_file($stamp) || filemtime($stamp) < time() - 86400) {
+            touch($stamp);
+            $this->purge((int) $this->config['retention_days']);
+        }
+    }
+
+    /** @return list<array> oldest first */
+    public function all(): array
+    {
+        $file = $this->data . '/leads.log';
+        $lines = is_file($file) ? file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : [];
+        return array_map(fn($l) => $this->open($l), $lines);
+    }
+
+    public function purge(int $days): int
+    {
+        $cut = time() - $days * 86400;
+        return $this->keep(fn($r) => strtotime($r['at']) >= $cut);
+    }
+
+    public function erase(string $email): int
+    {
+        return $this->keep(fn($r) => strcasecmp($r['fields']['email'] ?? '', $email) !== 0);
+    }
+
+    private function keep(callable $want): int
+    {
+        $sift = function (string $raw) use ($want): array {
+            $lines = array_filter(explode("\n", $raw));
+            $kept = array_filter($lines, fn($l) => $want($this->open($l)));
+            return [$kept ? implode("\n", $kept) . "\n" : '', count($lines) - count($kept)];
+        };
+        $this->locked('outbox.log', $sift);
+        return $this->locked('leads.log', $sift);
+    }
+
+    private function locked(string $name, callable $fn): mixed
+    {
+        $h = @fopen($this->data . '/' . $name, 'c+');
+        if (!$h || !flock($h, LOCK_EX)) {
+            throw new RuntimeException('could not lock ' . $name);
+        }
+        [$new, $result] = $fn((string) stream_get_contents($h));
+        rewind($h);
+        ftruncate($h, 0);
+        fwrite($h, $new);
+        fflush($h);
+        flock($h, LOCK_UN);
+        fclose($h);
+        @chmod($this->data . '/' . $name, 0600);
+        return $result;
+    }
+
+    private function seal(array $row): string
+    {
+        $iv = random_bytes(12);
+        $ct = openssl_encrypt(json_encode($row, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), 'aes-256-gcm', $this->key, OPENSSL_RAW_DATA, $iv, $tag);
+        return base64_encode($iv . $tag . $ct);
+    }
+
+    private function open(string $line): array
+    {
+        $b = (string) base64_decode($line, true);
+        $json = openssl_decrypt(substr($b, 28), 'aes-256-gcm', $this->key, OPENSSL_RAW_DATA, substr($b, 0, 12), substr($b, 12, 16));
+        if ($json === false) {
+            throw new RuntimeException('a saved record could not be opened: wrong secret.key or damaged file');
+        }
+        return json_decode($json, true, 16, JSON_THROW_ON_ERROR);
+    }
+
+    public function mailOn(): bool
+    {
+        return $this->config['smtp_pass'] !== '';
+    }
+
+    public function waiting(): int
+    {
+        $file = $this->data . '/outbox.log';
+        return is_file($file) ? count(file($file, FILE_SKIP_EMPTY_LINES)) : 0;
+    }
+
+    /**
+     * Email everything in the outbox. Only one process sends at a time, and after a
+     * failure nobody tries again for five minutes, so a mail outage can't slow the site.
+     */
+    public function deliver(bool $now = false): void
+    {
+        $pause = $this->data . '/mail-paused';
+        do {
+            clearstatcache();
+            if (!$this->mailOn() || (!$now && is_file($pause) && filemtime($pause) > time() - 300)) {
+                return;
+            }
+            $lock = fopen($this->data . '/mail.lock', 'c');
+            if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+                return; // whoever holds the lock will send ours too
+            }
+            $failed = [];
+            foreach ($this->outbox() as $line) {
+                $row = $this->open($line);
+                if (isset($failed[$row['to']])) {
+                    continue;
+                }
+                if (strtotime($row['at']) < time() - 14 * 86400) {
+                    $this->log('gave up emailing a submission after 14 days; it is still saved');
+                } else {
+                    try {
+                        $this->send($row['form'], $row['fields'], $row['to']);
+                    } catch (Throwable $e) {
+                        $failed[$row['to']] = true;
+                        touch($pause);
+                        $this->log('email waiting to be sent: ' . $e->getMessage());
+                        continue;
+                    }
+                }
+                $this->locked('outbox.log', fn(string $raw): array => [str_replace($line . "\n", '', $raw), null]);
+            }
+            flock($lock, LOCK_UN);
+        } while (!$failed && $this->waiting() > 0);
+    }
+
+    /** @return list<string> */
+    private function outbox(): array
+    {
+        return $this->locked('outbox.log', fn(string $raw): array => [$raw, array_values(array_filter(explode("\n", $raw)))]);
+    }
+
+    /** Send one notification. Throws on failure. */
+    public function send(string $form, array $fields, string $to): void
+    {
+        $c = $this->config;
+        foreach (['Exception', 'PHPMailer', 'SMTP'] as $f) {
+            require_once __DIR__ . "/PHPMailer/$f.php";
+        }
+        $body = '';
+        foreach ($fields as $name => $v) {
+            $body .= self::FORMS[$form]['fields'][$name][0] . ': ' . (is_array($v) ? implode(', ', $v) : $v) . "\n";
+        }
+        $m = new PHPMailer\PHPMailer\PHPMailer(true);
+        $m->isSMTP();
+        $m->Host = $c['smtp_host'];
+        $m->Port = (int) $c['smtp_port'];
+        $m->SMTPAuth = true;
+        $m->SMTPSecure = $m->Port === 465 ? $m::ENCRYPTION_SMTPS : $m::ENCRYPTION_STARTTLS;
+        $m->Username = $c['smtp_user'];
+        $m->Password = $c['smtp_pass'];
+        $m->Timeout = 10;
+        $m->getSMTPInstance()->Timelimit = 15;
+        $m->CharSet = 'UTF-8';
+        $m->setFrom($c['smtp_user'], 'LexChain website');
+        $m->addAddress($to);
+        if (!empty($fields['email'])) {
+            $m->addReplyTo($fields['email']);
+        }
+        $m->Subject = '[LexChain] ' . self::FORMS[$form]['subject'];
+        $m->Body = $body . "\nSent from https://lexchain.org";
+        $m->send();
+    }
+
+    /** Problems only. Never write a visitor's details here. */
+    public function log(string $what): void
+    {
+        $file = $this->data . '/errors.log';
+        @file_put_contents($file, gmdate('c') . ' ' . substr(preg_replace('/\s+/', ' ', $what), 0, 300) . "\n", FILE_APPEND | LOCK_EX);
+        @chmod($file, 0600);
+    }
+}

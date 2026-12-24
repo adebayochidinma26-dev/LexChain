@@ -143,18 +143,27 @@ if (!$rateRejected) {
     exit(1);
 }
 echo "PASS damaged rate-limit state fails closed" . PHP_EOL;
-foreach (glob($rateProbe . '/data/*') ?: [] as $file) {
-    if (is_file($file)) {
-        unlink($file);
+// Remove known generated files explicitly, including hidden private files.
+foreach ([
+    $rateProbe . '/data/rate.json',
+    $rateProbe . '/data/rate.json.lock',
+    $rateProbe . '/.htaccess',
+    $rateProbe . '/secret.key',
+    $rateProbe . '/config.php',
+] as $file) {
+    if (is_file($file) && !unlink($file)) {
+        fwrite(STDERR, "FAIL could not clean rate-limit test file" . PHP_EOL);
+        exit(1);
     }
 }
-foreach (glob($rateProbe . '/*') ?: [] as $file) {
-    if (is_file($file)) {
-        unlink($file);
-    }
+if (is_dir($rateProbe . '/data') && !rmdir($rateProbe . '/data')) {
+    fwrite(STDERR, "FAIL could not clean rate-limit test data directory" . PHP_EOL);
+    exit(1);
 }
-rmdir($rateProbe . '/data');
-rmdir($rateProbe);
+if (is_dir($rateProbe) && !rmdir($rateProbe)) {
+    fwrite(STDERR, "FAIL could not clean rate-limit test directory" . PHP_EOL);
+    exit(1);
+}
 putenv('LEXCHAIN_PRIVATE');
 
 $html = file_get_contents(dirname(__DIR__) . '/index.html');

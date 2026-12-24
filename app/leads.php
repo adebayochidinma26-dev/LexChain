@@ -243,19 +243,20 @@ final class Leads
 
     private function locked(string $name, callable $fn): mixed
     {
+        // Lock a stable sidecar inode; the data file itself is replaced atomically.
         $path = $this->data . '/' . $name;
-        $h = @fopen($path, 'c+');
-        if (!$h) {
-            throw new RuntimeException('could not open protected storage');
+        $lock = @fopen($path . '.lock', 'c');
+        if (!$lock) {
+            throw new RuntimeException('could not open protected storage lock');
         }
         $locked = false;
+        $tmp = null;
         try {
-            if (!flock($h, LOCK_EX)) {
+            if (!flock($lock, LOCK_EX)) {
                 throw new RuntimeException('could not lock protected storage');
             }
             $locked = true;
-            rewind($h);
-            $raw = stream_get_contents($h);
+            $raw = is_file($path) ? file_get_contents($path) : '';
             if ($raw === false) {
                 throw new RuntimeException('could not read protected storage');
             }
@@ -263,29 +264,46 @@ final class Leads
             if (!is_string($new)) {
                 throw new RuntimeException('invalid protected storage update');
             }
-            rewind($h);
-            if (!ftruncate($h, 0)) {
-                throw new RuntimeException('could not prepare protected storage update');
+
+            $tmp = $path . '.' . bin2hex(random_bytes(8)) . '.tmp';
+            $out = @fopen($tmp, 'x');
+            if (!$out) {
+                throw new RuntimeException('could not create protected storage update');
             }
-            $length = strlen($new);
-            $written = 0;
-            while ($written < $length) {
-                $n = fwrite($h, substr($new, $written));
-                if ($n === false || $n === 0) {
-                    throw new RuntimeException('could not complete protected storage update');
+            try {
+                @chmod($tmp, 0600);
+                $length = strlen($new);
+                $written = 0;
+                while ($written < $length) {
+                    $n = fwrite($out, substr($new, $written));
+                    if ($n === false || $n === 0) {
+                        throw new RuntimeException('could not complete protected storage update');
+                    }
+                    $written += $n;
                 }
-                $written += $n;
+                if (!fflush($out)) {
+                    throw new RuntimeException('could not flush protected storage update');
+                }
+                if (function_exists('fsync') && !fsync($out)) {
+                    throw new RuntimeException('could not sync protected storage update');
+                }
+            } finally {
+                fclose($out);
             }
-            if (!fflush($h)) {
-                throw new RuntimeException('could not flush protected storage update');
+            if (!@rename($tmp, $path)) {
+                throw new RuntimeException('could not install protected storage update');
             }
+            $tmp = null;
             @chmod($path, 0600);
             return $result;
         } finally {
-            if ($locked) {
-                flock($h, LOCK_UN);
+            if ($tmp !== null && is_file($tmp)) {
+                @unlink($tmp);
             }
-            fclose($h);
+            if ($locked) {
+                flock($lock, LOCK_UN);
+            }
+            fclose($lock);
         }
     }
 

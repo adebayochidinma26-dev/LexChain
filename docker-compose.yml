@@ -1,0 +1,53 @@
+services:
+  lexchain-php:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: lexchain-php:1.0
+    container_name: lexchain-php
+    restart: unless-stopped
+    environment:
+      LEXCHAIN_PRIVATE: /var/lib/lexchain-private
+    volumes:
+      - ./:/var/www/html:ro
+      - /opt/lexchain/private:/var/lib/lexchain-private
+    networks:
+      - lexchain-app
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  lexchain-web:
+    image: nginx:1.28-alpine
+    container_name: lexchain-web
+    restart: unless-stopped
+    depends_on:
+      - lexchain-php
+    volumes:
+      - ./:/var/www/html:ro
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    expose:
+      - "80"
+    networks:
+      - lexchain-app
+      - proxy-net
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  lexchain-app:
+    internal: true
+  proxy-net:
+    external: true

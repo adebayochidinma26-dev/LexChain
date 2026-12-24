@@ -21,11 +21,11 @@ for f in .htaccess .gitignore index.html 404.html robots.txt sitemap.xml site.we
 done
 [ -z "$missing" ] && ok "all files present" || bad "missing:$missing"
 
-grep -Fq "LEXCHAIN_PRIVATE: /var/lib/lexchain-private" docker-compose.yml \\
+grep -Fq "LEXCHAIN_PRIVATE: /var/lib/lexchain-private" docker-compose.yml \
   && ok "private data mounted separately from public source" || bad "private data mount missing"
-grep -Fq "public_submissions_enabled" app/leads.php \\
+grep -Fq "public_submissions_enabled" app/leads.php \
   && ok "submission activation remains configuration-gated" || bad "submission gate missing"
-grep -Fq "fastcgi_pass lexchain-php:9000" deploy/nginx.conf \\
+grep -Fq "fastcgi_pass lexchain-php:9000" deploy/nginx.conf \
   && ok "Nginx routes only the intended PHP-FPM upstream" || bad "PHP-FPM upstream missing"
 
 # Keep the reviewed vendored mailer release and licence explicit.

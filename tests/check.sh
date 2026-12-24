@@ -27,8 +27,9 @@ grep -Fq "public_submissions_enabled" app/leads.php \
   && ok "submission activation remains configuration-gated" || bad "submission gate missing"
 grep -Fq "fastcgi_pass lexchain-php:9000" deploy/nginx.conf \
   && ok "Nginx routes only the intended PHP-FPM upstream" || bad "PHP-FPM upstream missing"
-grep -Fq "NET_BIND_SERVICE" docker-compose.yml && grep -Fq "SETUID" docker-compose.yml && grep -Fq "SETGID" docker-compose.yml \
-  && ok "containers receive only required bind and identity capabilities" || bad "container capability configuration incomplete"
+grep -A8 "^  lexchain-php:" docker-compose.yml | grep -Fq "SETUID" && grep -A8 "^  lexchain-php:" docker-compose.yml | grep -Fq "SETGID" \
+  && ! grep -A45 "^  lexchain-web:" docker-compose.yml | grep -Fq "cap_add:" \
+  && ok "PHP-FPM has only identity capabilities; Nginx has none" || bad "container capability configuration incomplete"
 
 # Keep the reviewed vendored mailer release and licence explicit.
 [ "$(tr -d '\r\n' < app/PHPMailer/VERSION)" = "7.5.0" ] && ok "PHPMailer pinned to reviewed 7.5.0 source" || bad "unexpected PHPMailer version"

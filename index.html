@@ -1,27 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LexChain — Public Preview and Community Consultation</title>
-<meta name="description" content="Explore the LexChain vision, share your priorities and help shape a proposed digital-asset regulatory intelligence and professional knowledge initiative.">
-<link rel="canonical" href="https://lexchain.org/">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#0b1b30">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="LexChain">
-<meta property="og:title" content="LexChain — Public Preview and Community Consultation">
-<meta property="og:description" content="Explore the LexChain vision, share your priorities and help shape a proposed digital-asset regulatory intelligence and professional knowledge initiative.">
-<meta property="og:url" content="https://lexchain.org/">
-<meta property="og:locale" content="en_GB">
-<meta property="og:image" content="https://lexchain.org/assets/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="LexChain: Public Preview and Community Consultation">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico" sizes="48x48">
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-
+<title>LexChain — Open, cited, always-current digital asset law</title>
 <style>
 :root{--bg:#f6f9fd;--bg2:#eaf1f9;--ink:#14283f;--mute:#4f6b88;--line:#cddbea;--acc:#2c7bb6;--acc2:#1b4571;--card:#fff;--hero:#0b1b30;--herotx:#eaf3fc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1524;--bg2:#0f1f35;--ink:#e6eff9;--mute:#9db5cf;--line:#223a57;--acc:#4aa3df;--acc2:#7fc0f0;--card:#112238;--hero:#06101e}}
@@ -40,10 +20,10 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0
 .dc{position:relative;top:-48px;font:14px/1.5 system-ui,sans-serif;background:rgba(255,255,255,.06);border:1px solid rgba(74,163,223,.4);border-radius:14px;padding:20px 22px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
 .dc h4{margin:0 0 12px;font:600 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#4aa3df}
 .dc div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.dc span{color:#9db5cf}.dc b{color:#eaf3fc;text-align:right;font-weight:600}
-.dc em{font-style:normal;background:#1f7a4d;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px}.dc-note{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);color:#9db5cf;font:11px/1.45 system-ui,sans-serif}
+.dc em{font-style:normal;background:#1f7a4d;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px}
 @media(min-width:861px){.hero{min-height:calc(100vh - 96px);min-height:calc(100svh - 96px)}}
-@media(max-width:860px){.hg{grid-template-columns:1fr;gap:24px}.dc{display:block;top:0;margin:8px 0 0;padding:18px 16px}.dc div{align-items:flex-start}.dc b{max-width:62%}.hero{padding-bottom:56px}}
-@media(max-width:520px){nav .btn{padding:10px 14px;font-size:13px}.logo{font-size:18px}.cta .btn{width:100%;text-align:center}.hero p{font-size:17px}.dc{font-size:13px}.dc div{gap:10px}.dc b{max-width:58%;font-size:12px}.dc em{font-size:11px}.w .stats{grid-template-columns:1fr 1fr;gap:10px}.w .stat{padding:12px 14px}.w .stat b{font-size:21px}.w .stat span{font-size:12px;line-height:1.4;display:block}}
+@media(max-width:860px){.hg{grid-template-columns:1fr}.dc{display:none}.hero{padding-bottom:56px}}
+@media(max-width:520px){nav .btn{padding:10px 14px;font-size:13px}.logo{font-size:18px}.cta .btn{width:100%;text-align:center}.hero p{font-size:17px}.w .stats{grid-template-columns:1fr 1fr;gap:10px}.w .stat{padding:12px 14px}.w .stat b{font-size:21px}.w .stat span{font-size:12px;line-height:1.4;display:block}}
 .tag{font:600 12px system-ui,sans-serif;letter-spacing:.18em;color:#4aa3df;text-transform:uppercase;margin:24px 0 14px}
 .hero h1{font-size:clamp(30px,5vw,54px);max-width:14em}.hero p{font-size:19px;max-width:38em;color:#b9cde3;margin:20px 0 28px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
@@ -59,125 +39,99 @@ section{padding:64px 0}h2{font-size:clamp(26px,4vw,36px);margin-bottom:14px;colo
 .steps{counter-reset:s;display:grid;gap:12px}.steps div{padding-left:48px;position:relative}
 .steps div:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font:700 15px system-ui,sans-serif;display:grid;place-items:center}
 .steps b{display:block}.steps span{color:var(--mute);font-size:15px}
-form{display:grid;gap:10px;margin-top:14px}.form-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.consent{display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.5}.consent input{width:auto;flex:0 0 auto;margin-top:4px}.consent a{color:var(--acc2)}.form-status:empty{display:none}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+form{display:grid;gap:10px;margin-top:14px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
 label{font:600 13px system-ui,sans-serif;color:var(--mute)}
 .note{font:13px system-ui,sans-serif;color:var(--mute);margin-top:8px}
 .qb{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}.btn.o2{background:transparent;border:1.5px solid var(--acc);color:var(--acc2)}.btn.o2:hover{background:var(--bg2)}#qf{min-height:3em}.ck{display:grid;gap:8px;margin:6px 0 4px}.ck label{display:flex;gap:10px;align-items:center;font-weight:400;color:var(--ink);font-size:14px}.ck input{width:auto}fieldset{border:0;padding:0;margin:0}legend{font:600 13px system-ui,sans-serif;color:var(--mute);padding:0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-ui,sans-serif}footer b{color:#eaf3fc}input:disabled,select:disabled,textarea:disabled,button:disabled{opacity:.55;cursor:not-allowed}
+footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-ui,sans-serif}footer b{color:#eaf3fc}
 </style></head><body>
 <header class="hero"><div class="w">
-<nav><div class="logo">Lex<i>Chain</i></div><a class="btn o" href="#join">Share your perspective</a></nav>
-<div class="hg"><div><div class="tag">Public preview · Community consultation · Pre-launch</div>
-<h1>Building clarity in the digital-asset ecosystem.</h1>
-<p>LexChain is an emerging initiative exploring accessible regulatory intelligence, professional knowledge and informed participation across crypto-assets, NFTs and tokenised assets. We are inviting individuals, practitioners and institutions to help shape what should be developed first. Proposed services are not yet operational.</p>
+<nav><div class="logo">Lex<i>Chain</i></div><a class="btn o" href="#join">Join as a founding partner</a></nav>
+<div class="hg"><div><div class="tag">Pre-launch · Founding partners wanted</div>
+<h1>Digital asset law, cited, versioned and always current.</h1>
+<p>An open regulatory data portal and a moderated learning community for crypto, NFTs and tokenised assets — reviewed by named, credentialed lawyers and updated within a 90-day freshness window. Zero custody. Never a trading venue.</p>
 <div class="cta"><a class="btn" href="#traders">I trade crypto or NFTs</a><a class="btn o" href="#api">I run a fintech, tax or law team</a><a class="btn o" href="#lawyers">I’m a crypto lawyer or CA</a></div></div>
-<aside class="dc" aria-label="Example dataset record for atlas.lexchain.org"><h4 aria-level="2">Example dataset record · atlas.lexchain.org</h4>
-<div><span>Jurisdiction</span><b>United States (US)</b></div>
-<div><span>Regulator</span><b>SEC / CFTC / FinCEN / IRS</b></div>
-<div><span>Asset class</span><b>Digital asset (by use)</b></div>
-<div><span>Gains tax</span><b>Capital gains, property treatment</b></div>
-<div><span>Reporting</span><b>Broker Form 1099-DA</b></div>
-<div><span>Effective</span><b>Tax year 2025 onward</b></div>
-<div><span>Reviewed by</span><b>Verified counsel ID · sample</b></div>
-<div><span>Freshness</span><em>Verified within 90 days · sample</em></div>
-<p class="dc-note">Demonstration record only. Not a live, independently verified legal or tax determination.</p></aside></div>
+<aside class="dc" aria-label="Example dataset record"><h4>Example dataset record · atlas.lexchain.org</h4>
+<div><span>Jurisdiction</span><b>United States (US)</b></div><div><span>Regulator</span><b>SEC / CFTC / FinCEN / IRS</b></div><div><span>Asset class</span><b>Digital asset (by use)</b></div><div><span>Gains tax</span><b>Capital gains, property treatment</b></div><div><span>Reporting</span><b>Broker Form 1099-DA</b></div><div><span>Effective</span><b>Tax year 2025 onward</b></div><div><span>Reviewed by</span><b>Verified counsel ID</b></div><div><span>Freshness</span><em>Verified within 90 days</em></div></aside></div>
 </div></header>
 
-<main>
 <div class="w"><div class="stats">
-<div class="stat"><b>Research</b><span>Clearer access to cited regulatory information</span></div>
-<div class="stat"><b>Learning</b><span>Practical knowledge for a changing ecosystem</span></div>
-<div class="stat"><b>Community</b><span>Professional and public participation</span></div>
-<div class="stat"><b>Consultation</b><span>Your input will help shape priorities</span></div>
+<div class="stat"><b>774M</b><span>crypto owners worldwide, June 2026 (Crypto.com)</span></div>
+<div class="stat"><b>$11.37B</b><span>US crypto losses reported to the FBI in 2025</span></div>
+<div class="stat"><b>15 → 50+</b><span>jurisdictions at launch, scaling over five years</span></div>
+<div class="stat"><b>90 days</b><span>maximum age of any dataset without re-verification</span></div>
 </div></div>
 
-<section id="traders"><div class="w"><h2>Explore digital-asset safety awareness</h2>
-<p class="lead">Explore four illustrative scenarios designed to help visitors recognise common warning signs. The quiz runs in your browser; your selections are not submitted or stored.</p>
-<div class="grid"><div class="card" id="quiz"><h3 id="qt">A stranger offers to recover your lost crypto</h3><p id="qp">A ‘recovery specialist’ DMs you after you posted about a loss and asks for an upfront fee.</p><div class="qb"><button class="btn" data-a="1">Scam</button><button class="btn o2" data-a="0">Looks fine</button></div><p id="qf" class="note" role="status"></p></div>
-<div class="card"><h3>Is it legal where you live?</h3><p>Rules for the same trade differ by country, and they changed this year. Pick one:</p><div class="qb" id="cc"><button class="btn o2">India</button><button class="btn o2">EU</button><button class="btn o2">UK</button><button class="btn o2">US</button></div><p id="ci" class="note" role="status"></p><p class="note">Illustrative topic only. No current-law assessment or legal advice is provided.</p></div></div>
-<p style="margin-top:22px"><a class="btn" id="wl" href="#survey">Explore the consultation</a></p></div></section>
-<section class="alt"><div class="w"><h2>Why we are exploring LexChain</h2>
-<p class="lead">Digital-asset activity can raise different regulatory, tax and consumer-protection questions across jurisdictions. Finding authoritative sources and understanding when information was last reviewed can be difficult. LexChain is exploring ways to make that research more accessible.</p>
+<section id="traders"><div class="w"><h2>Before you ape in: could you spot the scam?</h2>
+<p class="lead">Crypto fraud cost Americans $11.37 billion in 2025, and most of it follows a handful of patterns. Try four real-world setups. No sign-up, nothing stored.</p>
+<div class="grid"><div class="card" id="quiz"><h3 id="qt"></h3><p id="qp"></p><div class="qb"><button class="btn" data-a="1">Scam</button><button class="btn o2" data-a="0">Looks fine</button></div><p id="qf" class="note"></p></div>
+<div class="card"><h3>Is it legal where you live?</h3><p>Rules for the same trade differ by country, and they changed this year. Pick one:</p><div class="qb" id="cc"><button class="btn o2">India</button><button class="btn o2">EU</button><button class="btn o2">UK</button><button class="btn o2">US</button></div><p id="ci" class="note"></p><p class="note">A preview, not advice. Full cited, dated datasets arrive at launch.</p></div></div>
+<p style="margin-top:22px"><a class="btn" href="#waitlist">Get early access to the free community</a></p>
+<div class="card" id="waitlist"><h3>Join the early-access list</h3>
+<form id="fw" method="post" action="/api/submit.php"><input type="hidden" name="form" value="waitlist">
+<input type="hidden" name="interest" value="Free community (early access)">
+<label>Email<input name="email" type="email" maxlength="254" required></label>
+<button class="btn" type="submit">Join the early-access list</button><p class="form-status note" role="status" aria-live="polite"></p></form></div></div></section>
+<section class="alt"><div class="w"><h2>The rules change faster than the guides.</h2>
+<p class="lead">In the last twelve months the EU’s MiCA transition ended, India replaced its Income-tax Act and renumbered its crypto-tax provisions, and the UK published its final cryptoasset rules. Anyone working from a year-old guide is already wrong somewhere.</p>
 <div class="grid">
-<div class="card"><h3>Fragmented</h3><p>The legal and tax treatment of similar activities can differ between jurisdictions and depend on the facts.</p></div>
+<div class="card"><h3>Fragmented</h3><p>The same activity is lawful in one country, a taxable event in another and a licensing breach in a third.</p></div>
 <div class="card"><h3>Unstructured</h3><p>Rules live in gazettes and PDFs. Tax and compliance software can’t consume them without manual monitoring.</p></div>
-<div class="card"><h3>Unaccountable</h3><p>People need clearer ways to locate primary sources, understand changes and assess the reliability and date of regulatory information.</p></div>
+<div class="card"><h3>Unaccountable</h3><p>Most free guides have no named reviewer, no citation trail and no way to see what a rule said last quarter.</p></div>
 </div></div></section>
 
-<section class="alt"><div class="w"><h2>A proposed platform with two complementary directions</h2>
-<p class="lead">The longer-term concept includes a regulatory research capability and a professional knowledge community. These are proposals under development, not currently available services.</p>
+<section class="alt"><div class="w"><h2>Two engines, one trusted source.</h2>
+<p class="lead">LexChain pairs a machine-readable data portal with a moderated community, joined by single sign-on and signed update alerts.</p>
 <div class="grid">
-<div class="card"><h3>atlas.lexchain.org</h3><p>A proposed research environment for cited, dated and versioned digital-asset regulatory information, with transparent review history. No live dataset or public API is currently available.</p></div>
-<div class="card"><h3>lexchain.org</h3><p>A proposed professional community with jurisdiction-focused discussion, learning resources and opportunities to contribute. No credentials or professional badges are currently issued.</p></div>
-<div class="card"><h3>Zero custody</h3><p>LexChain is not a trading venue, exchange, wallet, custodian or investment service. Any future commercial model will be assessed and disclosed before services are offered.</p></div>
+<div class="card"><h3>atlas.lexchain.org</h3><p>Version-controlled regulatory datasets built on CKAN: jurisdiction, regulator, asset class, tax and withholding rates, effective date and reviewing counsel — with a public REST API.</p></div>
+<div class="card"><h3>lexchain.org</h3><p>Jurisdiction hubs, verified lawyer and auditor badges, live compliance webinars and safe-trading certification cohorts.</p></div>
+<div class="card"><h3>Zero custody</h3><p>No swaps, escrow, wallets, on-ramps or token launches — ever. Education and open data only, funded by certification, API tiers, grants and a vetted directory.</p></div>
 </div></div></section>
 
-<section id="courses"><div class="w"><h2>Potential learning programmes</h2>
-<p class="lead">The following subjects are being explored for possible future learning programmes. They are not open for enrolment; accreditation, instructors, dates, credentials and prices have not been confirmed.</p>
+<section id="courses"><div class="w"><h2>Certifications built to set the industry benchmark</h2>
+<p class="lead">Instructor-led cohorts with verifiable credentials, taught from LexChain’s own cited, dated datasets by credentialed professionals. No exchange sponsor, no token promotion, nothing to sell you but competence. Seats from $149 to $499.</p>
 <div class="grid">
-<div class="card"><h3>Safe Crypto &amp; NFT Trading</h3><p>A possible introduction to scam patterns, wallet safety, key hygiene and risk awareness.</p><div class="qb"><a class="btn o2" href="#survey">Register interest when consultation opens</a></div></div>
-<div class="card"><h3>Crypto Compliance</h3><p>A possible professional programme covering compliance frameworks and regulatory responsibilities.</p><div class="qb"><a class="btn o2" href="#survey">Register interest when consultation opens</a></div></div>
-<div class="card"><h3>DeFi Risk</h3><p>A possible programme exploring smart-contract, custody and counterparty risks.</p><div class="qb"><a class="btn o2" href="#survey">Register interest when consultation opens</a></div></div>
-<div class="card"><h3>NFT IP Law</h3><p>A possible programme exploring ownership, licensing and intellectual-property questions relating to NFTs.</p><div class="qb"><a class="btn o2" href="#survey">Register interest when consultation opens</a></div></div></div>
-<div class="grid" style="margin-top:18px"><div class="card"><h3>What consultation will help determine</h3><ul><li>Which subjects are most useful</li><li>Which audiences should be served first</li><li>What evidence and teaching standards are expected</li><li>Whether credentials or institutional partnerships are valuable</li></ul></div></div></div></section>
+<div class="card"><h3>Safe Crypto &amp; NFT Trading</h3><p>Launch cohort. Scam patterns, wallet and key hygiene, taxable events and what to check before you transact.</p><div class="qb"><a class="btn o2" href="#waitlist" data-c="Safe Crypto &amp; NFT Trading">Join the waitlist</a></div></div>
+<div class="card"><h3>Crypto Compliance</h3><p>For working professionals: licensing regimes, AML and travel-rule basics, and financial-promotion rules across jurisdictions. Quarter 2.</p><div class="qb"><a class="btn o2" href="#waitlist" data-c="Crypto Compliance">Join the waitlist</a></div></div>
+<div class="card"><h3>DeFi Risk</h3><p>Smart-contract, custody and counterparty risk, and how regulators treat DeFi activity. Quarter 3.</p><div class="qb"><a class="btn o2" href="#waitlist" data-c="DeFi Risk">Join the waitlist</a></div></div>
+<div class="card"><h3>NFT IP Law</h3><p>Ownership, licensing and IP treatment of NFTs across jurisdictions. Planned for Year 2.</p><div class="qb"><a class="btn o2" href="#waitlist" data-c="NFT IP Law">Join the waitlist</a></div></div></div>
+<div class="grid" style="margin-top:18px"><div class="card"><h3>What sets them apart</h3><ul><li>Statutory citations and named reviewers behind every lesson</li><li>Verifiable completion credentials</li><li>Lifetime access to your course’s updated materials</li><li>Identical pricing for every buyer, with no countdown timers or dark patterns</li></ul></div></div></div></section>
 
-<section id="api"><div class="w"><h2>For institutions and professional organisations</h2>
-<p class="lead">We welcome institutional perspectives on regulatory research, structured information, data interoperability and potential future services. This is an expression of interest only; no API or commercial service is currently available.</p>
+<section id="api"><div class="w"><h2>For fintech, tax-software and law teams</h2>
+<p class="lead">Replace manual gazette monitoring with a cited, versioned feed. Sign a non-binding letter of intent to secure a place in the founding API cohort.</p>
 <div class="grid">
-<div class="card"><h3>Areas we would like to understand</h3><ul><li>Jurisdictions and regulatory topics relevant to your work</li><li>Preferred data formats and source citation requirements</li><li>Research and update workflows</li><li>Potential institutional collaboration</li></ul></div>
-<div class="card"><h3>What a letter of intent is</h3><p>A non-binding indication of the challenges your organisation faces and the types of research or information services that may be useful. No service, price or delivery commitment is being offered.</p></div>
+<div class="card"><h3>What you get</h3><ul><li>Open datasets with citation-level revision history</li><li>Change-alert webhooks when a rule moves</li><li>Commercial SLA tiers ($499–$1,999 a month at launch)</li><li>A say in the schema before it freezes</li></ul></div>
+<div class="card"><h3>What a letter of intent is</h3><p>A short, non-binding note saying which jurisdictions and data fields matter to you and the scale at which you’d expect to use the API. No payment, no commitment — it tells us what to build first.</p></div>
 </div>
-<form id="f1" method="post" action="/api/submit.php" >
-<input type="hidden" name="form" value="loi">
-<div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
-<label>Organisation<input name="organisation" maxlength="160" autocomplete="organization" required></label>
-<label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<form id="f1" method="post" action="/api/submit.php">
+<input type="hidden" name="form" value="loi"><label>Name<input name="name" maxlength="120" required></label><label>Organisation<input name="organisation" maxlength="160" required></label><label>Email<input name="email" type="email" maxlength="254" required></label>
 <label>Jurisdictions you need<input name="jurisdictions" maxlength="300" placeholder="e.g. India, EU, UAE, US"></label>
 <label>Expected use<select name="use"><option>Tax or accounting software</option><option>Fintech or exchange compliance</option><option>Law or audit practice</option><option>Research or other</option></select></label>
-<label class="consent"><input type="checkbox" name="consent" value="yes" required> I have read the <a href="privacy/">Privacy Notice</a> and agree that my details may be used to review this institutional expression of interest and contact me about it.</label>
-<button class="btn" type="submit">Register institutional interest</button>
-<p class="form-status note" role="status" aria-live="polite"></p>
-</form>
-<p class="note">Your institutional submission is sent securely for review. You will receive an on-page confirmation when it is recorded.</p></div></section>
+<button class="btn" type="submit">Send letter of intent</button><p class="form-status note" role="status" aria-live="polite"></p></form>
+<p class="note">Your non-binding letter of intent will be securely recorded and sent to the LexChain team for review.</p></div></section>
 
-<section id="lawyers" class="alt"><div class="w"><h2>Professional and research contributors</h2>
-<p class="lead">We are exploring a contributor network involving legal, tax, academic, technology and other relevant professionals. No appointments or credential-verification programme are currently active.</p>
+<section id="lawyers" class="alt"><div class="w"><h2>Become a founding contributor</h2>
+<p class="lead">We are inviting two or three named lawyers and chartered accountants to author and review the launch datasets for their jurisdictions.</p>
 <div class="steps">
-<div><b>Set criteria</b><span>Any future contributor process would define eligibility and verification requirements transparently.</span></div>
-<div><b>Author and review</b><span>Potential contributions may include research, source identification, peer review and educational material.</span></div>
-<div><b>Agree attribution</b><span>Any future attribution and review process would be agreed before publication. Contributors would not provide individual legal advice through the platform.</span></div></div>
-<form id="f2" method="post" action="/api/submit.php" >
-<input type="hidden" name="form" value="contributor">
-<div class="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
-<label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
-<label>Credential and registration body<input name="credential" maxlength="200" required placeholder="e.g. Bar Council of India, ICAI, SRA"></label>
+<div><b>Verify</b><span>Your bar, CPA/CA or academic credential is checked against the public register.</span></div>
+<div><b>Author and review</b><span>You review or write a standard dataset for your jurisdiction; a second verified contributor approves it.</span></div>
+<div><b>Be credited</b><span>Every dataset carries your attribution and reviewing-counsel ID. You never give individual advice on the platform.</span></div></div>
+<form id="f2" method="post" action="/api/submit.php">
+<input type="hidden" name="form" value="contributor"><label>Name<input name="name" maxlength="120" required></label><label>Email<input name="email" type="email" maxlength="254" required></label><label>Credential and registration body<input name="credential" maxlength="200" required placeholder="e.g. Bar Council of India, ICAI, SRA"></label>
 <label>Jurisdictions<input name="jurisdictions" maxlength="300" required></label>
-<label class="consent"><input type="checkbox" name="consent" value="yes" required> I have read the <a href="privacy/">Privacy Notice</a> and agree that my details may be used to review this contributor expression of interest and contact me about it.</label>
-<button class="btn" type="submit">Register contributor interest</button>
-<p class="form-status note" role="status" aria-live="polite"></p>
-</form>
-<p class="note">No contributor appointment, public listing or credential check is being made through this preview.</p></div></section>
+<button class="btn" type="submit">Submit contributor application</button><p class="form-status note" role="status" aria-live="polite"></p></form>
+<p class="note">Founding contributors are credited publicly and help shape the review standard. Terms are agreed individually.</p></div></section>
 
-<section><div class="w"><h2>Development roadmap</h2>
-<div class="grid"><div class="card"><h3>Stage 1 · Public preview</h3><p>Community consultation, audience research, validation of priorities and operating requirements.</p></div>
-<div class="card"><h3>Stage 2 · Research and pilot development</h3><p>Define research standards, select pilot topics and assess technical, editorial and legal requirements.</p></div>
-<div class="card"><h3>Stage 3 · Future platform</h3><p>Subject to findings and approvals: develop selected regulatory intelligence and professional community capabilities.</p></div></div></div></section>
+<section><div class="w"><h2>Built security-first, launched in 15 weeks.</h2>
+<div class="grid"><div class="card"><h3>Foundation</h3><p>Weeks 1–3: domains, DNS and email security, legal opinion.</p></div>
+<div class="card"><h3>Build and audit</h3><p>Weeks 4–11: dual-engine build, then independent penetration test with zero critical findings required.</p></div>
+<div class="card"><h3>Beta and launch</h3><p>Weeks 12–15: 15 jurisdictions reviewed, 25 verified experts, public launch.</p></div></div></div></section>
 
 <section id="survey"><div class="w"><h2>Help us build what you’d actually pay for</h2>
-<p class="lead">One minute, five questions. Your answers shape which courses, tiers and tools LexChain builds first and at what price. Nothing is charged and nothing is stored on this page.</p>
+<p class="lead">One minute, five questions. Your answers shape which courses, tiers and tools LexChain builds first and at what price. Nothing is charged. Your answers are securely recorded and used to guide the development of LexChain.</p>
 <form id="f3" method="post" action="/api/submit.php">
-<input type="hidden" name="form" value="survey">
-<fieldset><legend>Who are you?</legend><select name="role"><option>Crypto or NFT trader / collector</option><option>Compliance or tax professional</option><option>Lawyer or chartered accountant</option><option>Fintech or tax-software team</option><option>University or professional body</option><option>Bank, payment or insurance firm</option><option>Other</option></select></fieldset>
-<fieldset><legend>What interests you? (pick any)</legend><div class="ck">
-<label><input type="checkbox" name="interests[]" value="Free community and datasets">Free community and datasets</label>
-<label><input type="checkbox" name="interests[]" value="Certification courses">Certification courses with a verifiable credential</label>
-<label><input type="checkbox" name="interests[]" value="Team licences with CLE/CPE credit">Team licences with CLE/CPE credit</label>
-<label><input type="checkbox" name="interests[]" value="Professional alerts tier">Professional tier: change alerts and cited checklists</label>
-<label><input type="checkbox" name="interests[]" value="Free scam-prevention training">Free scam-prevention training for customers or staff</label>
-<label><input type="checkbox" name="interests[]" value="Annual regulation report">Annual State of Crypto Regulation report</label>
-<label><input type="checkbox" name="interests[]" value="Curriculum licensing">Licensing the curriculum for my institution</label></div></fieldset>
+<input type="hidden" name="form" value="survey"><fieldset><legend>Who are you?</legend><select name="role"><option>Crypto or NFT trader / collector</option><option>Compliance or tax professional</option><option>Lawyer or chartered accountant</option><option>Fintech or tax-software team</option><option>University or professional body</option><option>Bank, payment or insurance firm</option><option>Other</option></select></fieldset>
+<fieldset><legend>What interests you? (pick any)</legend><div class="ck"><label><input type="checkbox" name="interests[]" value="Free community and datasets">Free community and datasets</label><label><input type="checkbox" name="interests[]" value="Certification courses">Certification courses with a verifiable credential</label><label><input type="checkbox" name="interests[]" value="Team licences with CLE/CPE credit">Team licences with CLE/CPE credit</label><label><input type="checkbox" name="interests[]" value="Professional alerts tier">Professional tier: change alerts and cited checklists</label><label><input type="checkbox" name="interests[]" value="Free scam-prevention training">Free scam-prevention training for customers or staff</label><label><input type="checkbox" name="interests[]" value="Annual regulation report">Annual State of Crypto Regulation report</label><label><input type="checkbox" name="interests[]" value="Curriculum licensing">Licensing the curriculum for my institution</label></div></fieldset>
 <div class="two"><fieldset><legend>Most you’d pay per month for the professional tier</legend><select name="monthly"><option>Free only</option><option>$15</option><option>$29</option><option>$49</option><option>$99</option></select></fieldset>
 <fieldset><legend>Most you’d pay for one certification course</legend><select name="course_price"><option>Under $149</option><option>$149</option><option>$299</option><option>$499</option></select></fieldset></div>
 <label>Jurisdictions that matter most to you<input name="jurisdictions" maxlength="300" placeholder="e.g. India, EU, UAE, US"></label>
@@ -185,32 +139,25 @@ footer{background:var(--hero);color:#9db5cf;padding:34px 0;font:13px/1.6 system-
 <label>Comments or suggestions (optional)<textarea name="comments" maxlength="3000" rows="3"></textarea></label>
 <label>Partnership proposal (optional)<textarea name="partnership" maxlength="3000" rows="3"></textarea></label>
 <button class="btn" type="submit">Send my answers</button><p class="form-status note" role="status" aria-live="polite"></p></form>
-<p class="note">Opens a ready-written email to contact@lexchain.org, or provides the answers for you to copy if your email app does not open. Answers are used only to prioritise what we build.</p>
-<div id="mb" hidden style="margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
-<b class="sans">If your email app did not open, copy this and send it to contact@lexchain.org</b>
-<textarea id="mbt" readonly rows="7" style="margin:10px 0"></textarea>
-<button class="btn" id="mc" type="button">Copy answers</button>
-<button class="btn o2" id="mx" type="button">Close</button>
-</div></div></section>
+<p class="note">Your responses are securely recorded. If you provide an email address, the team may contact you about your response.</p></div></section>
 
-<section id="join" class="alt"><div class="w"><h2>Participate when the consultation opens</h2>
-<p class="lead">Choose the area that best reflects your interest. Use the forms on this page to send your consultation response, application or proposal.</p>
+<section id="join" class="alt"><div class="w"><h2>Join LexChain as a founding partner</h2>
+<p class="lead">Choose the path that fits you. Every option reaches the same team at contact@lexchain.org.</p>
 <div class="grid">
-<div class="card"><h3>I trade or collect</h3><p>Explore the educational scam-awareness demonstration.</p><div class="qb"><a class="btn" href="#traders">Take the scam quiz</a></div></div>
-<div class="card"><h3>I build or advise on compliance</h3><p>Share institutional needs when the consultation channel opens.</p><div class="qb"><a class="btn" href="#api">Institutional interest</a></div></div>
-<div class="card"><h3>I’m a lawyer or CA</h3><p>Express interest in future research and contribution opportunities.</p><div class="qb"><a class="btn" href="#lawyers">Contributor interest</a></div></div></div>
-<p style="margin-top:22px"><a class="btn o2" href="#survey">View the consultation questions</a> <span class="note">Consultation submissions are currently disabled. A verified public contact channel will be published before they open.</span></p></div></section>
-
-</main>
-<section id="contact" class="alt"><div class="w"><h2>Contact LexChain</h2><p class="lead">Send an enquiry, suggestion or partnership proposal to the LexChain team.</p>
+<div class="card"><h3>I trade or collect</h3><p>Test your scam instincts and get early access to the free community.</p><div class="qb"><a class="btn" href="#traders">Take the scam quiz</a></div></div>
+<div class="card"><h3>I build or advise on compliance</h3><p>Send a non-binding letter of intent for the founding API cohort.</p><div class="qb"><a class="btn" href="#api">Send a letter of intent</a></div></div>
+<div class="card"><h3>I’m a lawyer or CA</h3><p>Apply to author and review datasets for your jurisdiction.</p><div class="qb"><a class="btn" href="#lawyers">Apply as a contributor</a></div></div></div>
+<p style="margin-top:22px"><a class="btn o2" href="#survey">Take the 1-minute survey</a> <a class="btn o2" href="#contact">Contact the LexChain team</a></p>
+<div class="card" id="contact"><h3>Contact the LexChain team</h3>
 <form id="f4" method="post" action="/api/submit.php"><input type="hidden" name="form" value="contact">
-<label>Name<input name="name" maxlength="120" required></label>
-<label>Email<input name="email" type="email" maxlength="254" required></label>
+<label>Name<input name="name" maxlength="120"></label>
 <label>Organisation (optional)<input name="organisation" maxlength="160"></label>
+<label>Email<input name="email" type="email" maxlength="254" required></label>
 <label>Message type<select name="category"><option>General enquiry</option><option>Suggestion</option><option>Partnership proposal</option><option>Other</option></select></label>
 <label>Message<textarea name="message" maxlength="4000" rows="5" required></textarea></label>
-<button class="btn" type="submit">Send message</button><p class="form-status note" role="status" aria-live="polite"></p></form></div></section><footer><div class="w"><b>LexChain (lexchain.org)</b> — public preview.<br>
-Pre-launch public preview. No regulatory dataset, API, course, credential or professional service is currently offered. Material is general information, not legal, tax, financial or investment advice. Never share seed phrases, private keys or wallet access.<br>
-<a href="privacy/" style="color:#4aa3df">Privacy</a> · <a href="terms/" style="color:#4aa3df">Terms</a><br><span>Powered by <a href="https://aundigital.com" target="_blank" rel="noopener noreferrer" style="color:#4aa3df">AUN Digital</a></span></div></footer>
-<script data-cfasync="false" src="assets/site.js?v=7"></script>
-</body></html>
+<button class="btn" type="submit">Send message</button><p class="form-status note" role="status" aria-live="polite"></p></form></div></div></section>
+
+<div id="mb" hidden style="position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--acc);padding:14px 22px;z-index:9;max-height:70vh;overflow:auto"><b class="sans">If your email app didn’t open, copy this and send it to contact@lexchain.org</b><textarea id="mbt" readonly rows="6" style="margin:10px 0"></textarea><button class="btn" id="mc">Copy</button> <button class="btn o2" id="mx">Close</button></div>
+<footer><div class="w"><b>LexChain (lexchain.org)</b> — created by <a href="https://aundigital.com" target="_blank" rel="noopener" style="color:#4aa3df">AUN Digital</a>.<br>
+Pre-launch. All material is general educational information, not legal, tax or investment advice. LexChain never asks for seed phrases, private keys or wallet access.</div></footer>
+<script src="/assets/site.js" defer></script></body></html>

@@ -128,8 +128,9 @@ final class Leads
             }
             $v = trim((string) preg_replace('/[\p{Cc}\p{Zl}\p{Zp}\s]+/u', ' ', $v));
             $ok = match (true) {
-                isset($rule['one']) => in_array($v, $rule['one'], true),
+                // Optional fields may be omitted; required fields still reject empty values.
                 $v === '' => empty($rule['required']),
+                isset($rule['one']) => in_array($v, $rule['one'], true),
                 isset($rule['email']) => strlen($v) <= 254 && filter_var($v, FILTER_VALIDATE_EMAIL) !== false,
                 default => (function_exists('mb_strlen') ? mb_strlen($v, 'UTF-8') : strlen($v)) <= $rule['max'],
             };

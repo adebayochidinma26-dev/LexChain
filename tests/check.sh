@@ -29,8 +29,9 @@ grep -Fq 'name="partnership"' index.html
 grep -Fq 'id="f4"' index.html
 grep -Fq 'id="fw"' index.html
 [ -s admin/submissions.php ]
-grep -Fq "LEXCHAIN_ADMIN_USER" admin/submissions.php
-grep -Fq "LEXCHAIN_ADMIN_PASSWORD" admin/submissions.php
+grep -Fq "admin_user" admin/submissions.php
+grep -Fq "admin_password" admin/submissions.php
+grep -Fq "location = /admin/submissions.php" deploy/nginx.conf
 found=$(find . -path ./.git -prune -o \( -name config.php -o -name '*.key' -o -name '*.log' -o -name '.env*' -o -name lexchain-private \) -print)
 [ -z "$found" ] || { echo "Private material in repository: $found"; exit 1; }
 found=$(grep -nE '<script>|\son[a-z]+="' index.html 404.html privacy/index.html terms/index.html || true)

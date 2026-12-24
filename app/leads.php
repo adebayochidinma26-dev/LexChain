@@ -89,6 +89,20 @@ final class Leads
         }
         $file = $this->dir . '/config.php';
         $this->config = (is_file($file) ? (array) require $file : []) + self::DEFAULTS;
+        $this->config['public_submissions_enabled'] = getenv('LEXCHAIN_PUBLIC_SUBMISSIONS_ENABLED') !== '0';
+        if (empty($this->config['notify_to'])) {
+            $this->config['notify_to'] = ['contact@lexchain.org'];
+        }
+        $notify = getenv('LEXCHAIN_NOTIFY_TO');
+        if (is_string($notify) && trim($notify) !== '') {
+            $this->config['notify_to'] = array_values(array_filter(array_map('trim', explode(',', $notify))));
+        }
+        foreach (['smtp_host' => 'LEXCHAIN_SMTP_HOST', 'smtp_user' => 'LEXCHAIN_SMTP_USER', 'smtp_pass' => 'LEXCHAIN_SMTP_PASS', 'smtp_port' => 'LEXCHAIN_SMTP_PORT'] as $key => $env) {
+            $value = getenv($env);
+            if ($value !== false && $value !== '') {
+                $this->config[$key] = $key === 'smtp_port' ? (int) $value : $value;
+            }
+        }
         $this->key = $this->loadKey();
     }
 

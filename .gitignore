@@ -1,0 +1,9 @@
+# Private runtime settings, submissions and keys must remain outside Git.
+lexchain-private/
+config.php
+*.key
+*.log
+leads*.csv
+.env*
+.DS_Store
+Thumbs.db

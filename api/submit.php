@@ -169,7 +169,9 @@ try {
     $leads->save($form, $clean);
 } catch (Throwable $e) {
     // Keep exception text, request values, paths and configuration out of logs.
+    // A recoverable cross-file transaction may already contain durable encrypted
+    // data, so never tell a visitor that nothing was stored after an internal error.
     error_log('LexChain form processing failed; details withheld');
-    reply(503, $down);
+    reply(503, 'We could not confirm whether your submission was recorded. Please do not submit it again until the service has been checked.');
 }
 reply(200, $thanks);

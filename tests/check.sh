@@ -36,6 +36,12 @@ plain=
 for f in index.html 404.html privacy/index.html terms/index.html; do grep -q '^<style>$' "$f" || plain="$plain $f"; done
 [ -z "$plain" ] && ok "styling built into every page" || bad "no styling in:$plain"
 
+# Every public form must use POST; never put respondent data in a URL.
+for id in f1 f2 f3; do
+  grep -Fq "<form id=\"$id\" method=\"post\" action=\"/api/submit.php\">" index.html \
+    && ok "$id uses POST" || bad "$id must submit with POST"
+done
+
 # No unverified security contact or DNS/mail configuration is published.
 [ ! -e .well-known/security.txt ] && [ ! -e dns/lexchain.org.zone ] && [ ! -d mta-sts ] && ok "unverified contact and DNS templates excluded" || bad "remove unverified contact or DNS templates"
 

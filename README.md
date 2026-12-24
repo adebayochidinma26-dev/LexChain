@@ -19,9 +19,7 @@ The private configuration is loaded by `app/leads.php`. The default recipient li
 
 ## Submission review
 
-The authenticated dashboard is `/admin/submissions.php`. Configure the following environment variables on the server:
-- `LEXCHAIN_ADMIN_USER`
-- `LEXCHAIN_ADMIN_PASSWORD`
+The authenticated dashboard is `/admin/submissions.php`. Add `admin_user` and `admin_password` to the existing private `/opt/lexchain/private/config.php` file (or provide the corresponding `LEXCHAIN_ADMIN_USER` and `LEXCHAIN_ADMIN_PASSWORD` environment variables). Do not commit these credentials.
 
 The command-line utility `app/manage.php` supports:
 - `php app/manage.php check` — inspect storage and send a test message to each configured recipient.

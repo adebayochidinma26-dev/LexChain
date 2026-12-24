@@ -184,37 +184,40 @@ if (!$writeRejected || !is_dir($blockedTarget) || $tempFiles !== []) {
 }
 echo "PASS failed atomic replacement preserves destination and removes temporary files" . PHP_EOL;
 
-// Exercise concurrent append and retention operations against one shared store.
-if (function_exists('pcntl_fork') && function_exists('pcntl_waitpid')) {
+// Exercise concurrent append and retention operations using independent PHP CLI workers.
+if (function_exists('proc_open')) {
     $concurrentProbe = sys_get_temp_dir() . '/lexchain-concurrent-' . bin2hex(random_bytes(8));
     mkdir($concurrentProbe, 0700, true);
     file_put_contents($concurrentProbe . '/config.php', "<?php return ['public_submissions_enabled' => true, 'notify_to' => [], 'retention_days' => 540, 'max_per_visitor' => 10, 'max_total' => 300];");
     putenv('LEXCHAIN_PRIVATE=' . $concurrentProbe);
-    $children = [];
+    $workerCode = 'require ' . var_export(dirname(__DIR__) . '/app/leads.php', true) . ';'
+        . '$l = new Leads();'
+        . 'for ($n = 0; $n < 8; $n++) {'
+        . '$l->save("survey", ["email" => "", "worker" => ' . 'WORKER_ID' . ', "sequence" => (string) $n]);'
+        . '}';
+    $workers = [];
     for ($worker = 0; $worker < 6; $worker++) {
-        $pid = pcntl_fork();
-        if ($pid === -1) {
-            fwrite(STDERR, "FAIL could not fork concurrent storage worker" . PHP_EOL);
+        $code = str_replace('WORKER_ID', var_export((string) $worker, true), $workerCode);
+        $pipes = [];
+        $process = proc_open([PHP_BINARY, '-r', $code], [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes);
+        if (!is_resource($process)) {
+            fwrite(STDERR, "FAIL could not start concurrent storage worker" . PHP_EOL);
             exit(1);
         }
-        if ($pid === 0) {
-            try {
-                $workerLeads = new Leads();
-                for ($n = 0; $n < 8; $n++) {
-                    $workerLeads->save('survey', ['email' => '', 'worker' => (string) $worker, 'sequence' => (string) $n]);
-                }
-                exit(0);
-            } catch (Throwable $e) {
-                fwrite(STDERR, "FAIL concurrent storage worker encountered an error" . PHP_EOL);
-                exit(2);
-            }
-        }
-        $children[] = $pid;
+        fclose($pipes[0]);
+        $workers[] = [$process, $pipes[1], $pipes[2]];
     }
     $childrenOk = true;
-    foreach ($children as $pid) {
-        $status = 0;
-        if (pcntl_waitpid($pid, $status) !== $pid || !pcntl_wifexited($status) || pcntl_wexitstatus($status) !== 0) {
+    foreach ($workers as [$process, $stdout, $stderr]) {
+        stream_get_contents($stdout);
+        stream_get_contents($stderr);
+        fclose($stdout);
+        fclose($stderr);
+        if (proc_close($process) !== 0) {
             $childrenOk = false;
         }
     }
@@ -245,7 +248,7 @@ if (function_exists('pcntl_fork') && function_exists('pcntl_waitpid')) {
     rmdir($concurrentProbe);
     putenv('LEXCHAIN_PRIVATE');
 } else {
-    echo "SKIP concurrent storage test: pcntl is unavailable in this PHP runtime" . PHP_EOL;
+    echo "SKIP concurrent storage test: proc_open is unavailable in this PHP runtime" . PHP_EOL;
 }
 foreach (glob($failureProbe . '/data/*') ?: [] as $file) {
     if (is_file($file)) {

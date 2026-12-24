@@ -323,7 +323,7 @@ final class Leads
             if (($mail['id'] ?? null) !== $tx['id'] || !isset($mail['to'])) {
                 throw new RuntimeException('submission transaction journal does not match its notification');
             }
-            $this->appendTransactionRecord('outbox.log', $entry, $tx['id']);
+            $this->appendTransactionRecord('outbox.log', $entry, $tx['id'], $mail['to']);
         }
         $this->locked('transaction.json', fn(string $raw): array => ['', null]);
     }

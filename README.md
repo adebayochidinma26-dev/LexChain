@@ -1,44 +1,47 @@
-# LexChain — Release 1.0 Public Preview
+# LexChain — pre-launch consultation website
 
-This repository contains the static public-preview website for the proposed LexChain initiative. Its immediate purpose is to explain the concept, invite public discussion and validate audience needs before any full platform is built.
+This repository contains the LexChain public-facing pre-launch consultation website. Its purpose is to explain the proposed digital-asset regulatory information portal and professional learning community, demonstrate selected concepts, and collect views from prospective users, professionals and institutions before the full platform is built.
 
-**This is not the operational LexChain platform.** No live regulatory database, public API, professional community, courses, credentials, paid service, wallet, trading or custody service is provided.
+The original public-page content and visual structure are retained in `index.html`. The interactive page includes the scam-awareness quiz, jurisdiction selector, early-access waitlist, institutional letter of intent, founding-contributor application, one-minute survey, comments, suggestions, partnership proposals and general contact form.
 
-## Repository layout
+## Submission handling
 
-- `index.html` — public-preview homepage and browser-based demonstrations.
-- `privacy/` and `terms/` — provisional notices pending confirmation of the legal operator and actual processing arrangements.
-- `assets/` — local visual assets and JavaScript.
-- `api/submit.php` and `app/` — retained form-processing implementation; public submission is disabled by default.
-- `tests/` — local and CI checks.
-- `docs/` — public-preview release gates.
+All public forms submit by HTTPS POST to `/api/submit.php`. The backend validates each form, encrypts saved submissions, writes records to private server-side storage, and queues one email notification per configured recipient.
 
-## Public submission safety gate
+Confirmed mail configuration:
+- SMTP host: `smtp.hostinger.com`
+- Port: `465` with SSL/TLS
+- Sender account: `info@aunetwork.org`
+- Notification recipients: `9a.bhattacharya@gmail.com` and `info@aunetwork.org`
+- SMTP credentials remain only in the VPS private configuration at `/opt/lexchain/private/config.php`; never commit them.
 
-The form endpoint returns HTTP 503 and stores nothing unless private server configuration explicitly enables `public_submissions_enabled`. **Do not enable this setting yet.** Before activation, confirm and approve the responsible legal entity, privacy contact, purposes and lawful bases, hosting/email providers, international-transfer arrangements, retention and deletion procedures, security contact and final privacy notice. Configure a monitored notification recipient and test the complete workflow.
+The private configuration is loaded by `app/leads.php`. The default recipient list in code matches the confirmed routing, and the configured SMTP sender is used as the From identity.
 
-No credentials, private keys, mailbox passwords, production configuration, encryption keys or visitor records belong in this repository.
+## Submission review
 
-## Development workflow
+The authenticated dashboard is `/admin/submissions.php`. Configure the following environment variables on the server:
+- `LEXCHAIN_ADMIN_USER`
+- `LEXCHAIN_ADMIN_PASSWORD`
 
-1. Work on `release/1.0-foundation`.
-2. Run `bash tests/check.sh` with PHP 8.2+ and `curl`.
-3. Resolve CI findings and review current desktop and mobile browsers.
-4. Keep `main` unchanged until a separately approved merge.
-5. Do not connect this branch to automatic production deployment.
+The command-line utility `app/manage.php` supports:
+- `php app/manage.php check` — inspect storage and send a test message to each configured recipient.
+- `php app/manage.php export` — export submissions as CSV.
+- `php app/manage.php erase <email>` — erase submissions associated with an email address.
+- `php app/manage.php daily` — deliver queued notifications and apply retention cleanup.
 
-## Deployment is not authorised
+Keep the private storage directory outside the public web root. Never place mailbox passwords, encryption keys, private configuration or visitor submissions in this repository.
 
-No one-click Hostinger, DNS, email or production deployment procedure is provided. The target host, document root, PHP configuration, reverse-proxy/CDN behaviour, domain records, mail provider and existing services must be inspected and confirmed first. Do not import DNS records from this repository.
+## Development and verification
 
-## PHP prerequisites
+Requirements: PHP 8.2+, OpenSSL and cURL.
 
-The form processor requires PHP 8.2 or newer with `openssl`; the test suite also requires `curl`. UTF-8 validation uses PCRE and does not require `mbstring`. The endpoint must remain disabled until the public data-governance gate is satisfied.
+Run:
+```bash
+bash tests/check.sh
+```
 
-## Tests
+The check uses temporary local storage and does not send real email. SMTP delivery is verified separately using `php app/manage.php check` on the configured VPS.
 
-Run `bash tests/check.sh`. The test suite uses temporary data only and does not contact a real mailbox or production service.
+## Deployment
 
-## Scope boundary
-
-Release 1.0 is a public-preview and market-validation edition. It should remain honest about product readiness, privacy-conscious and isolated from unrelated applications and services. Production deployment, public data collection and merge to `main` require separate approval.
+The feature branch is prepared for staging. Verify the deployed forms, storage, dashboard access and notification delivery on staging before merging or changing production. Production must not be modified by a staging deployment.

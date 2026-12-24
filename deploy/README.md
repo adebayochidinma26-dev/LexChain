@@ -55,8 +55,8 @@ been verified.
 docker compose exec lexchain-web nginx -t
 docker compose exec lexchain-php php -v
 docker compose exec lexchain-php php -r 'echo extension_loaded("openssl") ? "OpenSSL OK\n" : "OpenSSL MISSING\n";'
-curl -sSI -H 'Host: lexchain.org' http://127.0.0.1/
-curl -sSI -H 'Host: lexchain.org' http://127.0.0.1/api/submit.php
+docker compose exec lexchain-web wget -S -O /dev/null http://127.0.0.1/
+docker compose exec lexchain-web wget -S -O /dev/null http://127.0.0.1/api/submit.php
 ```
 
 The API check should return 405 for HEAD/GET, not a PHP source response.
